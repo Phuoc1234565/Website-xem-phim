@@ -1,0 +1,16 @@
+node_modules/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.env*
+next-env.d.ts
+
+
+# Previous GĐ1 media kept locally, not part of the AI site
+/public/media/morevna-*
+/public/media/ga-dem*
+/docs/screenshots/morevna-*
+/docs/screenshots/trang-chu-*
+/docs/screenshots/kham-pha-*
+/docs/screenshots/xem-tap-*
