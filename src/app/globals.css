@@ -968,11 +968,10 @@ footer span {
 .filter-options button[aria-pressed="true"] { background:#3b2a2d; color:#ffc1a9; }
 .query:focus-within,.nav-search:focus-within { border-color:#eea08c; box-shadow:0 0 0 2px #eea08c27; }
 .query input:focus-visible,.nav-search input:focus-visible { outline:none; }
-.covers { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.cover { aspect-ratio:2/3; }
+.cover { background-position:center 34%; }
 .cover:hover { transform:none; box-shadow:0 6px 22px #0004; }
 .hero-original { background-position:center 38%; }
-@media (max-width:560px){.covers{grid-template-columns:repeat(2,minmax(0,1fr));}.filter-pick summary{padding:6px 7px;gap:.28rem;min-height:40px;font-size:13px;}.filter-options{min-width:146px;}.filter-pick:has(input[name="season"]) .filter-options{left:auto;right:0;}}
+@media (max-width:560px){.filter-pick summary{padding:6px 7px;gap:.28rem;min-height:40px;font-size:13px;}.filter-options{min-width:146px;}.filter-pick:has(input[name="season"]) .filter-options{left:auto;right:0;}}
 
 .filter-options { background:#1b2433; border-color:#fc947583; padding:6px; min-width:160px; }
 .filter-options button { color:#fff5ee; transition:background .14s,color .14s; }
