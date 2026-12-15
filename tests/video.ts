@@ -1,6 +1,8 @@
 import { expect, Page } from "@playwright/test";
 export async function duration(page: Page) {
   const video = page.locator("video");
+  // Account sync and the initial seek finish before the player enables controls.
+  await expect(page.locator("video[controls]")).toBeVisible({ timeout: 20000 });
   await expect
     .poll(() => video.evaluate((v) => (v as HTMLVideoElement).duration))
     .toBeGreaterThan(0);

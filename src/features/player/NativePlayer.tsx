@@ -1,16 +1,59 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { subtitleLabel, type Source } from "../catalog/catalog";
+import { attach } from "./source-adapter";
 import { RotateCcw } from "lucide-react";
 import { accountOwner, syncAccount } from "../library/account-store";
 import { clampPosition, readProgress, saveProgress } from "../library/storage";
 type Props = {
   storageKey: string;
-  url: string;
+  source: Source;
+  next?: string;
+  auto: boolean;
+  onEnd: () => void;
   poster: string;
-  captions?: string;
+
   label: string;
 };
-export function NativePlayer(props: Props) {
+// Only an actual ended event can authorize playback on the next route.
+let continuation: string | undefined;
+export function Player({ sources, next, ...props }: Pick<Props, "storageKey" | "poster" | "label" | "next"> & {
+  sources: Source[]; language: string;
+}) {
+  const router = useRouter();
+  const [index, select] = useState(0);
+  const pathname = usePathname();
+  const [continued] = useState(() => continuation === pathname);
+  const [auto, toggle] = useState(continued);
+  useEffect(() => { continuation = undefined; }, []);
+  const source = sources[index];
+  const native = source.kind === "mp4" || source.kind === "hls";
+  const onEnd = () => {
+    if (auto && next) {
+      continuation = next;
+      router.push(next);
+    }
+  };
+  return <>
+    {sources.length > 1 && <label>Nguồn phát <select className="select" value={index}
+      onChange={event => select(Number(event.target.value))}>
+      {sources.map((s,i) => <option key={s.id} value={i}>{s.label}</option>)}
+    </select></label>}
+    {native ? <NativePlayer key={source.id + source.url} {...props} source={source} auto={continued && index === 0} onEnd={onEnd} />
+      : source.kind === "external" ?
+        <a className="button primary" target="_blank" rel="noreferrer" href={source.url}>Xem ở nguồn chính thức ↗</a>
+      : <div className="screen yt"><iframe title={props.label} src={source.url} allowFullScreen /></div>}
+    <p className="rights">{source.label} · {props.language} · {subtitleLabel(source)}
+      {source.captions.kind === "burned-in" && " có sẵn trong video."}</p>
+    {native && <label className="auto-next">
+      <input type="checkbox" checked={!!next && auto} disabled={!next} onChange={e => toggle(e.target.checked)} />
+      Tự chuyển tập{!next && " · Đã đến tập cuối có thể xem"}
+    </label>}
+  </>;
+}
+
+function NativePlayer(props: Props) {
   const [ready, setReady] = useState(() => !accountOwner());
   useEffect(() => {
     if (!accountOwner()) return;
@@ -30,7 +73,13 @@ export function NativePlayer(props: Props) {
     </div>
   );
 }
-function Video({ storageKey, url, poster, captions, label }: Props) {
+function Video({ storageKey, source: selected, poster, label, auto, onEnd }: Props) {
+  // A navigation refresh can return the same source as a new object.
+  // Only a new keyed player or an explicit retry should reload the media.
+  const [source] = useState(selected);
+  const captions = source.captions;
+  const end = useRef(onEnd);
+  useEffect(() => { end.current = onEnd; }, [onEnd]);
   const ref = useRef<HTMLVideoElement>(null);
   const [attempt, retry] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -43,7 +92,7 @@ function Video({ storageKey, url, poster, captions, label }: Props) {
     let ready = false,
       lastWrite = 0,
       interacted = false;
-    let restoring = false;
+    let restoring = false, failed = false;
     let completed = readProgress(storageKey)?.completed ?? false;
     let savedPosition = -1;
     let savedCompletion = completed;
@@ -70,15 +119,21 @@ function Video({ storageKey, url, poster, captions, label }: Props) {
         completed,
       });
     }
+    function start() {
+      if (!v || failed) return;
+      ready = true;
+      setStatus("ready");
+      if (auto && attempt === 0) void v.play().catch(() => {});
+    }
     function metadata() {
-      if (!v || ready) return;
+      if (!v || failed || ready || restoring || v.error) return;
       const p = readProgress(storageKey);
       if (p && !p.completed && p.positionSeconds > 0) {
         restoring = true;
         v.currentTime = clampPosition(p.positionSeconds, v.duration);
+        return;
       }
-      ready = true;
-      setStatus("ready");
+      start();
     }
     const play = () => {
       interacted = true;
@@ -87,8 +142,10 @@ function Video({ storageKey, url, poster, captions, label }: Props) {
     const seek = () => {
       if (restoring) {
         restoring = false;
+        start();
         return;
       }
+      completed = false;
       interacted = true;
       store();
     };
@@ -96,11 +153,14 @@ function Video({ storageKey, url, poster, captions, label }: Props) {
       if (!v.paused && Date.now() - lastWrite >= 15000) store();
     };
     const ended = () => {
+      if (!ready || v.error || !v.ended || ownerAtMount !== accountOwner()) return;
       completed = true;
       interacted = true;
       store();
+      end.current();
     };
     const error = () => {
+      failed = true;
       ready = false;
       setStatus("error");
     };
@@ -112,8 +172,7 @@ function Video({ storageKey, url, poster, captions, label }: Props) {
     v.addEventListener("ended", ended);
     v.addEventListener("error", error);
     window.addEventListener("pagehide", store);
-    if (v.error) error();
-    else if (v.readyState >= 1) metadata();
+    const detach = attach(v, source, error);
     return () => {
       store();
       v.removeEventListener("loadedmetadata", metadata);
@@ -124,27 +183,27 @@ function Video({ storageKey, url, poster, captions, label }: Props) {
       v.removeEventListener("ended", ended);
       v.removeEventListener("error", error);
       window.removeEventListener("pagehide", store);
+      detach();
     };
-  }, [storageKey, url, attempt]);
+  }, [storageKey, source, attempt, auto]);
   return (
     <>
       <div className="screen">
         <video
           key={attempt}
           ref={ref}
-          src={url}
           poster={poster}
-          controls
+          controls={status === "ready"}
           playsInline
           preload="metadata"
           aria-label={label}
         >
-          {captions && (
+          {captions.kind === "webvtt" && (
             <track
               kind="subtitles"
-              label="Tiếng Việt"
-              srcLang="vi"
-              src={captions}
+              label={captions.label}
+              srcLang={captions.language}
+              src={captions.url} default
             />
           )}
         </video>

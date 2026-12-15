@@ -38,6 +38,7 @@ export function Header() {
           {[
             ["/", "Trang chủ"],
             ["/kham-pha", "Khám phá"],
+            ["/lich-phat", "Lịch phát"],
             ["/tu-phim", "Tủ phim"],
             ["/tai-khoan", "Tài khoản"],
           ].map(([href, label]) => (
@@ -82,7 +83,7 @@ export function Header() {
           <input
             name="q"
             aria-label="Tìm phim AI"
-            placeholder="Tìm phim AI…"
+            placeholder="Tìm phim"
             maxLength={100}
           />
         </form>

@@ -7,7 +7,7 @@ import {
 
   Search,
 } from "lucide-react";
-import { Filters, getTitles, titles, Title } from "@/features/catalog/catalog";
+import { available, Filters, getTitles, titles, Title } from "@/features/catalog/catalog";
 import { FilterPicker } from "./FilterPicker";
 export function Cover({ t }: { t: Title }) {
   return (
@@ -16,11 +16,11 @@ export function Cover({ t }: { t: Title }) {
       href={"/anime/" + t.slug}
       style={{ backgroundImage: "url(" + t.art + ")" }}
     >
-      <span className={"cover-badge " + (t.episodes.length ? "available" : "upcoming")}>{t.episodes.length ? t.episodes.length + " tập" : "Sắp ra mắt"}</span>
+      {available(t).length > 0 && <span className="cover-badge available">{available(t).length} tập</span>}
       <span className="cover-copy">
         <strong>{t.name}</strong>
         <small>
-          {t.genre} <i>·</i> {t.year}
+          {t.genre} <i>·</i> {t.tagline ?? t.year}
         </small>
       </span>
     </Link>
@@ -57,6 +57,7 @@ export function Catalog({
           <FilterPicker name="genre" label="Thể loại" options={[...new Set(titles.map((t) => t.genre))]} initial={filters.genre || ""} />
           <FilterPicker name="season" label="Mùa" options={["Xuân","Hạ","Thu","Đông"]} initial={filters.season || ""} />
           <FilterPicker name="year" label="Năm" options={[...new Set(titles.map((t) => String(t.year)))]} initial={filters.year || ""} />
+          {!home && <FilterPicker name="status" label="Tình trạng" options={[...new Set(titles.map(t => t.status))]} initial={filters.status || ""} />}
           <button className="small-btn" type="submit">
             Lọc
           </button>
@@ -95,7 +96,7 @@ export async function readFilters(
 ) {
   const p = await params;
   const result: Filters = {};
-  for (const k of ["q", "genre", "season", "year"] as const)
+  for (const k of ["q", "genre", "season", "year", "status"] as const)
     if (typeof p[k] === "string") result[k] = p[k];
   return result;
 }

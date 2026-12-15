@@ -26,6 +26,8 @@ test("tìm, lọc, lưu, phát, tua, reload và chuyển tập", async ({ page }
   await page.getByText("← Tập trước").click();
   await resumed(page, 38);
   await page.getByRole("link", { name: "Tủ phim", exact: true }).click();
+  await expect(page).toHaveURL(/\/tu-phim$/);
+  await expect(page.locator(".saved")).toHaveCount(1);
   await page.reload();
   await expect(page.locator(".saved")).toHaveCount(1);
   await page.getByRole("button", { name: "Xóa khỏi tủ phim" }).click();
@@ -36,13 +38,14 @@ test("có ba bìa thật, bộ chưa phát hành không có nút xem", async ({ 
   await expect(page.getByText("Chưa tìm thấy phim phù hợp")).toBeVisible();
   await page.getByText("Xóa bộ lọc").first().click();
   await expect(page.locator(".cover")).toHaveCount(3);
+  await expect(page.getByText("Sắp ra mắt", {exact:true})).toHaveCount(0);
   for (const slug of ["after-zero","after-the-last-bell","heavens-ninth-gate"]) {
     const img=await request.get("/art/"+slug+".webp");
     expect(img.ok()).toBe(true);
     expect(img.headers()["content-type"]).toContain("image/webp");
     if(slug==="after-zero") continue;
     await page.goto("/anime/"+slug);
-    await expect(page.getByText("Sắp ra mắt", {exact:true})).toBeVisible();
+    await expect(page.getByText("Sắp ra mắt", {exact:true})).toHaveCount(0);
     await expect(page.getByRole("link",{name:/Xem tập/})).toHaveCount(0);
     await expect(page.locator("video,iframe")).toHaveCount(0);
   }

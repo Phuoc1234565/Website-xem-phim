@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { CalendarDays, Check, ChevronDown, Layers, Sun } from "lucide-react";
-const icons = { genre: Layers, season: Sun, year: CalendarDays };
+import { CirclePlay, CalendarDays, Check, ChevronDown, Layers, Sun } from "lucide-react";
+const icons = { status: CirclePlay, genre: Layers, season: Sun, year: CalendarDays };
 export function FilterPicker({ name, label, options, initial }: {
   name: keyof typeof icons; label: string; options: readonly string[]; initial: string;
 }) {

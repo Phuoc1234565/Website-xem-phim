@@ -8,7 +8,7 @@ import {
   Play,
   Film,
 } from "lucide-react";
-import { titles, watchPath, featured } from "../catalog/catalog";
+import { available, titles, watchPath, featured } from "../catalog/catalog";
 import {
   clock,
   progressKey,
@@ -21,8 +21,8 @@ import { Cover } from "@/components/Catalog";
 const history = () =>
   titles
     .flatMap((t) =>
-      t.episodes.flatMap((e) => {
-        const p = readProgress(progressKey(t.slug, 1, e.number));
+      available(t).flatMap((e) => {
+        const p = readProgress(progressKey(t.slug, e.season, e.number));
         return p && (p.positionSeconds > 0 || p.completed) ? [{ t, e, p }] : [];
       }),
     )
@@ -67,30 +67,16 @@ export function History() {
           </span>
         </div>
         <div className="start-grid">
-          <Link
-            className="start-card"
-            href={watchPath(featured.slug, 1)}
-            style={{ backgroundImage: "url(/art/after-zero.webp)" }}
-          >
-            <span className="start-copy">
-              <small>{featured.name} · {featured.episodes.length} tập</small>
-              <strong>
-                <Play size={14} /> Bắt đầu từ tập 1
-              </strong>
-            </span>
-          </Link>
-          <Link
-            className="start-card"
-            href={watchPath(featured.slug, featured.episodes.length)}
-            style={{ backgroundImage: "url(/art/after-zero.webp)" }}
-          >
-            <span className="start-copy">
-              <small>{featured.name} · {featured.episodes[featured.episodes.length - 1]?.name}</small>
-              <strong>
-                <Play size={14} /> Xem tập {featured.episodes.length}
-              </strong>
-            </span>
-          </Link>
+          {available(featured).filter((_, i, all) => i === 0 || i === all.length - 1).map((e,i) => (
+            <Link key={e.season + "/" + e.number} className="start-card"
+              href={watchPath(featured.slug, e.number, e.season)}
+              style={{ backgroundImage: "url(" + featured.art + ")" }}>
+              <span className="start-copy">
+                <small>{featured.name} · {e.name}</small>
+                <strong><Play size={14} /> {i ? "Xem tập " : "Bắt đầu từ tập "}{e.number}</strong>
+              </span>
+            </Link>
+          ))}
           <Link className="explore-tile" href="/kham-pha">
             <Film size={23} />
             <span>
@@ -110,12 +96,12 @@ export function History() {
         {items.slice(0, 3).map(({ t, e, p }) => (
           <Link
             className="start-card"
-            key={t.slug + e.number}
-            href={watchPath(t.slug, e.number)}
+            key={progressKey(t.slug, e.season, e.number)}
+            href={watchPath(t.slug, e.number, e.season)}
             style={{ backgroundImage: "url(" + t.art + ")" }}
           >
             <span className="start-copy">
-              <small>{t.name}</small>
+              <small>{t.name} · Mùa {e.season}</small>
               <strong>
                 <Play size={14} /> Tập {e.number}{" "}
                 <em>
@@ -162,7 +148,7 @@ export function Library() {
             <article className="saved" key={t.slug}>
               <Cover t={t} />
               {item && (
-                <Link href={watchPath(t.slug, item.e.number)}>
+                <Link href={watchPath(t.slug, item.e.number, item.e.season)}>
                   Tập {item.e.number} ·{" "}
                   {item.p.completed ? "Đã xem" : clock(item.p.positionSeconds)}
                 </Link>

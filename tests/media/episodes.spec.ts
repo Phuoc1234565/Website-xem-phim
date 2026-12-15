@@ -14,3 +14,12 @@ test("hai tập After Zero trọn vẹn phát và khôi phục độc lập", as
   await expect(page.locator("video")).toHaveAttribute("src", "/media/after-zero-1.mp4");
   await resumed(page, 11);
 });
+
+test("Range cho hai tập MP4 công khai", async ({ request }) => {
+  for (const id of ["after-zero-1", "after-zero-2"]) {
+    const res = await request.get("/media/" + id + ".mp4", { headers: { Range: "bytes=20-99" } });
+    expect(res.status()).toBe(206);
+    expect(res.headers()["content-range"]).toMatch(/^bytes 20-99\/\d+$/);
+    expect((await res.body()).length).toBe(80);
+  }
+});

@@ -13,9 +13,13 @@ npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
 
 Mở http://127.0.0.1:3000/. Không đặt biến môi trường thì chạy chế độ khách. Để thử tài khoản, xem [hướng dẫn Supabase GĐ2](docs/gd2-tai-khoan.md), dùng project riêng, không trỏ vào database của dự án khác.
 
+## GĐ3: danh mục và trình phát
+
+Có bộ lọc kết hợp, lịch phát theo giờ Việt Nam, chọn mùa/tập và tự chuyển tập khi bật. Xem [hướng dẫn GĐ3](docs/gd3-catalog-player.md).
+
 ## Nội dung và công nghệ
 
-Bản GitHub giữ hai tập After Zero đã có ở GĐ1 (Quan Thoại và Vietsub gắn trong video). Tập hoặc poster đang duyệt trên máy không thuộc lần đẩy GĐ2. Xem [phạm vi nội dung](docs/media-rights.md).
+Bản GitHub giữ nguyên hai tập After Zero đã có ở GĐ1 (Quan Thoại và Vietsub gắn trong video). Tập hoặc poster đang duyệt trên máy không thuộc thay đổi GĐ3. Xem [phạm vi nội dung](docs/media-rights.md).
 
 - Next.js App Router, TypeScript, React, Tailwind CSS, Lucide.
 - MP4 HTML5, tiếp tục xem bằng localStorage đối với khách.

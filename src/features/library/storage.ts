@@ -5,7 +5,7 @@ import {
   nextVersion,
   stage,
 } from "./account-store";
-import { getTitle, titles } from "../catalog/catalog";
+import { getTitle, available, titles } from "../catalog/catalog";
 export type Progress = {
   positionSeconds: number;
   durationSeconds: number;
@@ -128,15 +128,15 @@ export function guestImportItems() {
       id,
     }));
   const progress = titles.flatMap((t) =>
-    t.episodes.flatMap((e) => {
-      const p = guestProgress(progressKey(t.slug, 1, e.number));
+    available(t).flatMap((e) => {
+      const p = guestProgress(progressKey(t.slug, e.season, e.number));
       return p
         ? [
             {
               ...p,
               kind: "progress" as const,
               slug: t.slug,
-              season: 1,
+              season: e.season,
               episode: e.number,
               id,
             },

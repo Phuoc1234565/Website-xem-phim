@@ -978,3 +978,48 @@ footer span {
 .filter-options button:hover,.filter-options button:focus-visible { background:#384258; }
 .filter-options button[aria-pressed=true] { background:#ed7864; color:#1b1419; font-weight:680; }
 .filter-pick[open] summary { border-color:#ff9b85; box-shadow:0 0 0 2px #ef765d22; }
+
+/* Lịch và lựa chọn tập */
+.schedule { max-width: 900px; }
+.schedule section { margin-top: 36px; }
+.notice, .airing, .auto-next, .season-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.notice { padding: 18px; background: var(--panel); border-radius: 12px; }
+.notice svg, .airing:hover strong { color: var(--accent); }
+.airing { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.airing small { display: block; color: var(--muted); }
+.airing > small { margin-left: auto; }
+.season-links { flex-wrap: wrap; margin-bottom: 14px; }
+.season-links a { border-radius: 8px; padding: 9px 14px; background: var(--panel); }
+.season-links a[aria-current] { background: #43292b; color: #ffb29e; }
+.episode:target { outline: 2px solid var(--accent); }
+.auto-next { min-height: 44px; cursor: pointer; }
+.auto-next input { width: 18px; height: 18px; accent-color: var(--accent); }
+.auto-next:has(:disabled) { color: var(--muted); cursor: default; }
+.screen.yt { height: auto; }
+.filter-pick summary span { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 651px) and (max-width: 1100px) {
+  .mast nav { gap: 14px; padding-left: 0; }
+  .mast-inner { gap: 14px; }
+}
+@media (max-width: 800px) {
+  .mast nav { gap: 8px; justify-content: space-between; }
+  .mast nav a { font-size: 13px; white-space: nowrap; }
+}
+@media (max-width: 650px) {
+  .mast-inner { gap: 0; }
+  .mast .brand { font-size: clamp(16px, 4.6vw, 19px); }
+  .nav-search input { font-size: 12px; }
+  .inner .small-btn:last-child { grid-column: 1/-1; }
+  .inner .filters { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .inner .query { grid-column: 1/-1; min-height: 44px; }
+  .inner .filters :is(summary,button) { min-height: 44px; font-size: 14px; }
+  .inner .filter-pick:nth-of-type(odd) .filter-options { right: auto; left: 0; }
+  .inner .filter-pick:nth-of-type(even) .filter-options { right: 0; left: auto; }
+  .inner .reset { text-align: center; }
+  .airing { gap: 8px; }
+  .airing .still { width: 56px; }
+}
