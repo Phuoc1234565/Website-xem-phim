@@ -1,3 +1,4 @@
+import { published } from "@/features/catalog/public";
 import { Catalog, readFilters } from "@/components/Catalog";
 export const metadata = { title: "Khám phá" };
 export default async function Discover({
@@ -8,7 +9,7 @@ export default async function Discover({
   return (
     <div className="wrap inner">
       <h1>Khám phá phim AI</h1>
-      <Catalog filters={await readFilters(searchParams)} />
+      <Catalog titles={await published()} filters={await readFilters(searchParams)} />
     </div>
   );
 }

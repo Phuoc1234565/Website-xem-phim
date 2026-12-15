@@ -1,11 +1,12 @@
+import { published } from "@/features/catalog/public";
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
-import { titles } from "@/features/catalog/catalog";
+
 import { schedule } from "@/features/catalog/schedule";
 
 export const metadata = { title: "Lịch phát" };
-export default function Schedule() {
-  const { confirmed, groups } = schedule(titles);
+export default async function Schedule() {
+  const { confirmed, groups } = schedule(await published());
   return <div className="wrap inner schedule">
     <p className="eyebrow">GIỜ VIỆT NAM · UTC+7</p>
     <h1>Lịch phát</h1>

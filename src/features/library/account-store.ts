@@ -47,7 +47,7 @@ export function enterAccount(owner: string) {
   try {
     const data = JSON.parse(sessionStorage.getItem(cacheKey(owner)) ?? "[]");
     for (const row of data) {
-      if (validChange(row?.change) && typeof row.pending === "boolean")
+      if (validChange(row?.change, null) && typeof row.pending === "boolean")
         items.set(keyOf(row.change), row);
     }
   } catch {}
@@ -83,11 +83,12 @@ async function request(s: Session, change?: Change) {
     headers: { "x-library-owner": s.owner, "Content-Type": "application/json" },
     body: change ? JSON.stringify(change) : undefined,
   });
+  if (change && result.status === 410) return null;
   if (!result.ok) throw new Error("library unavailable");
   return result.json();
 }
 function accept(s: Session, c: Change) {
-  if (!validChange(c)) throw new Error("invalid library response");
+  if (!validChange(c, null)) throw new Error("invalid library response");
   const key = keyOf(c),
     local = s.items.get(key);
   if (!local || compare(c, local.change) >= 0)
@@ -105,10 +106,16 @@ export async function syncAccount() {
 }
 async function syncSession(s: Session) {
   try {
+    let unavailable = false;
     for (const { change, pending } of [...s.items.values()]) {
       if (!pending) continue;
       const result = await request(s, change);
       if (active !== s || s.paused) return;
+      // A hidden episode must not block newer changes to other titles.
+      if (result === null) {
+        unavailable = true;
+        continue;
+      }
       accept(s, result);
       persist(s);
     }
@@ -116,9 +123,11 @@ async function syncSession(s: Session) {
     if (active !== s || s.paused) return;
     if (!Array.isArray(snapshot)) throw new Error("invalid snapshot");
     for (const change of snapshot) accept(s, change);
-    status = [...s.items.values()].some((v) => v.pending)
-      ? "Chờ đồng bộ"
-      : "Đã đồng bộ";
+    status = unavailable
+      ? "Chưa đồng bộ một số mục đang ẩn. Sẽ thử lại khi có thể."
+      : [...s.items.values()].some((v) => v.pending)
+        ? "Chờ đồng bộ"
+        : "Đã đồng bộ";
     persist(s);
   } catch {
     if (active === s)
@@ -140,7 +149,7 @@ function schedule(s: Session) {
 }
 export function stage(change: Change) {
   const s = active;
-  if (!s || !validChange(change)) return false;
+  if (!s || !validChange(change, null)) return false;
   const old = s.items.get(keyOf(change));
   if (old && compare(change, old.change) <= 0) return true;
   s.items.set(keyOf(change), { change, pending: true });

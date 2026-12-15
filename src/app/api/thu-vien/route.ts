@@ -1,3 +1,4 @@
+import { published } from "@/features/catalog/public";
 import { NextRequest, NextResponse } from "next/server";
 import { serverClient } from "@/lib/supabase/server";
 import { fromRow, toRow, validChange } from "@/features/library/changes";
@@ -22,6 +23,7 @@ async function identity(req: NextRequest) {
 export async function GET(req: NextRequest) {
   const auth = await identity(req);
   if (auth.response) return auth.response;
+  const titles = await published();
   const rows = await Promise.all(
     ["saved_titles", "watch_progress"].map((t) =>
       auth.db.from(t).select("*").eq("user_id", auth.owner),
@@ -30,7 +32,9 @@ export async function GET(req: NextRequest) {
   if (rows.some((r) => r.error))
     return json({ error: "Chưa tải được thư viện tài khoản." }, 503);
   return json(
-    rows.flatMap((r) => (r.data ?? []).map(fromRow)).filter(validChange),
+    rows
+      .flatMap((r) => (r.data ?? []).map(fromRow))
+      .filter((c) => validChange(c, titles)),
   );
 }
 export async function POST(req: NextRequest) {
@@ -44,8 +48,10 @@ export async function POST(req: NextRequest) {
   const auth = await identity(req);
   if (auth.response) return auth.response;
   const change: unknown = await req.json().catch(() => null);
-  if (!validChange(change))
+  if (!validChange(change, null))
     return json({ error: "Mục thư viện không hợp lệ." }, 400);
+  if (!validChange(change, await published()))
+    return json({ error: "Mục hiện không được phát hành." }, 410);
   const saved = change.kind === "saved",
     table = saved ? "saved_titles" : "watch_progress";
   const { error } = await auth.db

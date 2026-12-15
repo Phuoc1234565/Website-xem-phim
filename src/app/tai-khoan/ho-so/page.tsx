@@ -1,3 +1,4 @@
+import { published } from "@/features/catalog/public";
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/supabase/server";
 import { Profile } from "@/features/auth/Profile";
@@ -8,7 +9,7 @@ export default async function AccountProfile() {
   if (!user) redirect("/tai-khoan");
   return (
     <div className="wrap inner">
-      <Profile owner={user.id} email={user.email ?? ""} />
+      <Profile titles={await published()} owner={user.id} email={user.email ?? ""} />
     </div>
   );
 }

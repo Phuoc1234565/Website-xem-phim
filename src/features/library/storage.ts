@@ -5,7 +5,7 @@ import {
   nextVersion,
   stage,
 } from "./account-store";
-import { getTitle, available, titles } from "../catalog/catalog";
+import { available, titles as initialTitles } from "../catalog/catalog";
 export type Progress = {
   positionSeconds: number;
   durationSeconds: number;
@@ -116,10 +116,10 @@ export function toggleSaved(slug: string) {
     return false;
   }
 }
-export function guestImportItems() {
+export function guestImportItems(titles=initialTitles) {
   const id = "00000000-0000-0000-0000-000000000000";
   const saved = [...new Set(guestSaved())]
-    .filter((s) => getTitle(s))
+    .filter((s) => titles.some(t=>t.slug===s))
     .map((slug) => ({
       kind: "saved" as const,
       slug,

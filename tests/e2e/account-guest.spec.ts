@@ -14,3 +14,10 @@ test("khách mở tài khoản khi thiếu cấu hình rồi tiếp tục dùng 
   await page.goto("/tai-khoan/ho-so");
   await expect(page).toHaveURL(/\/tai-khoan$/);
 });
+
+test("không cấu hình thì không mở khu quản trị", async ({page,request})=>{
+  await page.goto("/quan-tri");
+  await expect(page.getByText("Khu quản trị chưa được cấu hình.")).toBeVisible();
+  expect((await request.get("/api/quan-tri")).status()).toBe(503);
+  expect((await request.get("/api/quan-tri/preview/test-pattern/video.mp4")).status()).toBe(404);
+});

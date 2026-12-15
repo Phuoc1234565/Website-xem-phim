@@ -71,3 +71,24 @@ it("xác nhận lưu đến muộn giữ thao tác bỏ lưu mới hơn", async 
   expect(accountItems()).toEqual([removed]);
   expect(syncStatus()).toBe("Chờ đồng bộ");
 });
+
+it("mục vừa ẩn không chặn đồng bộ phim khác", async () => {
+  const other = { ...saved, slug: "phim-khac" };
+  const request = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(null, { status: 410 }))
+    .mockResolvedValueOnce(Response.json(other))
+    .mockResolvedValueOnce(Response.json([other]))
+    .mockResolvedValueOnce(Response.json(saved))
+    .mockResolvedValueOnce(Response.json([saved, other]));
+  vi.stubGlobal("fetch", request);
+  enterAccount("test-A");
+  stage(saved);
+  stage(other);
+  await syncAccount();
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(syncStatus()).toContain("đang ẩn");
+  await syncAccount();
+  expect(request).toHaveBeenCalledTimes(5);
+  expect(syncStatus()).toBe("Đã đồng bộ");
+});

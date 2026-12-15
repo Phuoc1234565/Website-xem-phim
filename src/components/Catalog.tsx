@@ -7,7 +7,7 @@ import {
 
   Search,
 } from "lucide-react";
-import { available, Filters, getTitles, titles, Title } from "@/features/catalog/catalog";
+import { available, Filters, getTitles, Title } from "@/features/catalog/catalog";
 import { FilterPicker } from "./FilterPicker";
 export function Cover({ t }: { t: Title }) {
   return (
@@ -27,13 +27,13 @@ export function Cover({ t }: { t: Title }) {
   );
 }
 export function Catalog({
-  filters,
+  filters, titles,
   home = false,
 }: {
-  filters: Filters;
+  filters: Filters; titles: Title[];
   home?: boolean;
 }) {
-  const result = getTitles(filters);
+  const result = getTitles(filters,titles);
   return (
     <section className="catalog-section" id="danh-muc">
       <div className="section-head">

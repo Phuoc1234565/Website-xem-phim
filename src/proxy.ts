@@ -2,6 +2,49 @@ import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "./lib/supabase/config";
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  // Check before streaming the document. A late notFound() can carry HTTP 200.
+  if (path.startsWith("/anime/") || path.startsWith("/xem/")) {
+    if (process.env.EDITORIAL_ENABLED !== "true") return NextResponse.next();
+    const config = supabaseConfig();
+    const headers = {
+      "Cache-Control": "private, no-store",
+      "Content-Type": "text/html; charset=utf-8",
+    };
+    const unavailable = () =>
+      new NextResponse("Tạm thời chưa tải được danh mục.", {
+        status: 503,
+        headers,
+      });
+    if (!config) return unavailable();
+    const db = createServerClient(config.url, config.key, {
+      cookies: { getAll: () => [], setAll: () => {} },
+    });
+    const item = path.split("/").slice(2).join("/");
+    const watch = path.startsWith("/xem/");
+    try {
+      const { data, error } = await db.rpc("editorial_action", {
+        cmd: { action: "visible", item },
+      });
+      if (error) return unavailable();
+      if (!data || watch !== item.includes("/"))
+        return new NextResponse(
+          '<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Không tìm thấy phim</title><body style="background:#0d1420;color:#fff4e5;font:18px system-ui;padding:10%"><h1>Không tìm thấy phim hoặc tập</h1><a style="color:#ff9786" href="/kham-pha">Khám phá phim AI →</a></body></html>',
+          { status: 404, headers },
+        );
+      return NextResponse.next();
+    } catch {
+      return unavailable();
+    }
+  }
+  if (path.startsWith("/media/")) {
+    return process.env.EDITORIAL_ENABLED === "true"
+      ? new NextResponse(null, {
+          status: 404,
+          headers: { "Cache-Control": "private, no-store" },
+        })
+      : NextResponse.next();
+  }
   let response = NextResponse.next({ request });
   const config = supabaseConfig();
   if (config) {
@@ -24,5 +67,15 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 export const config = {
-  matcher: ["/tai-khoan/:path*", "/auth/:path*", "/api/thu-vien"],
+  matcher: [
+    "/anime/:path*",
+    "/xem/:path*",
+    "/tai-khoan/:path*",
+    "/auth/:path*",
+    "/api/thu-vien",
+    "/quan-tri/:path*",
+    "/api/quan-tri/:path*",
+    "/media/after-zero-1.mp4",
+    "/media/after-zero-2.mp4",
+  ],
 };

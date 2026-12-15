@@ -1,4 +1,5 @@
 "use client";
+import type { Title } from "../catalog/types";
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
@@ -12,7 +13,7 @@ import {
 } from "../library/account-store";
 import { guestImportItems, subscribe } from "../library/storage";
 import { browserClient } from "@/lib/supabase/browser";
-export function Profile({ owner, email }: { owner: string; email: string }) {
+export function Profile({ owner, email, titles }: { titles:Title[]; owner: string; email: string }) {
   const active = useSyncExternalStore(subscribe, accountOwner, () => null);
   const state = useSyncExternalStore(subscribe, syncStatus, () => "");
   const [busy, setBusy] = useState(false),
@@ -23,7 +24,7 @@ export function Profile({ owner, email }: { owner: string; email: string }) {
         <Link href="/tai-khoan">Mở tài khoản hiện tại</Link>
       </p>
     );
-  const guest = guestImportItems(),
+  const guest = guestImportItems(titles),
     count = guest.saved.length + guest.progress.length;
   async function signOut() {
     const client = browserClient();

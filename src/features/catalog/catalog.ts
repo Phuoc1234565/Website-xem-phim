@@ -53,9 +53,9 @@ export const featured = titles[0];
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase().trim();
 export type Filters = Partial<Record<"q" | "genre" | "season" | "year" | "status", string>>;
-export function getTitles(f: Filters = {}) {
+export function getTitles(f: Filters = {}, data = titles) {
   const q = normalize(f.q || "");
-  return titles.filter((t) =>
+  return data.filter((t) =>
     [t.name, t.genre, ...t.aliases].some((n) => normalize(n).includes(q)) &&
     (!f.genre || t.genre === f.genre) &&
     (!f.season || t.season === f.season) &&

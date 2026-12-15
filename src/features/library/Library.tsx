@@ -8,7 +8,7 @@ import {
   Play,
   Film,
 } from "lucide-react";
-import { available, titles, watchPath, featured } from "../catalog/catalog";
+import { available, type Title, watchPath } from "../catalog/catalog";
 import {
   clock,
   progressKey,
@@ -18,7 +18,7 @@ import {
   toggleSaved,
 } from "./storage";
 import { Cover } from "@/components/Catalog";
-const history = () =>
+const history = (titles:Title[]) =>
   titles
     .flatMap((t) =>
       available(t).flatMap((e) => {
@@ -27,7 +27,7 @@ const history = () =>
       }),
     )
     .sort((a, b) => b.p.updatedAt - a.p.updatedAt);
-const historySnapshot = () => JSON.stringify(history());
+
 const savedSnapshot = () => JSON.stringify(readSaved());
 const empty = () => "[]";
 export function Save({ slug }: { slug: string }) {
@@ -53,9 +53,10 @@ export function Save({ slug }: { slug: string }) {
     </>
   );
 }
-export function History() {
+export function History({titles}:{titles:Title[]}) {
+  const featured=titles[0];
   const items: ReturnType<typeof history> = JSON.parse(
-    useSyncExternalStore(subscribe, historySnapshot, empty),
+    useSyncExternalStore(subscribe, () => JSON.stringify(history(titles)), empty),
   );
   if (!items.length)
     return (
@@ -67,7 +68,7 @@ export function History() {
           </span>
         </div>
         <div className="start-grid">
-          {available(featured).filter((_, i, all) => i === 0 || i === all.length - 1).map((e,i) => (
+          {featured && available(featured).filter((_, i, all) => i === 0 || i === all.length - 1).map((e,i) => (
             <Link key={e.season + "/" + e.number} className="start-card"
               href={watchPath(featured.slug, e.number, e.season)}
               style={{ backgroundImage: "url(" + featured.art + ")" }}>
@@ -120,14 +121,14 @@ export function History() {
     </section>
   );
 }
-export function Library() {
+export function Library({titles}:{titles:Title[]}) {
   const saved: string[] = JSON.parse(
     useSyncExternalStore(subscribe, savedSnapshot, empty),
   );
   const list: ReturnType<typeof history> = JSON.parse(
-    useSyncExternalStore(subscribe, historySnapshot, empty),
+    useSyncExternalStore(subscribe, () => JSON.stringify(history(titles)), empty),
   );
-  if (!saved.length)
+  if (!titles.some(t=>saved.includes(t.slug)))
     return (
       <div className="empty">
         <Bookmark />

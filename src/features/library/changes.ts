@@ -1,4 +1,4 @@
-import { getEpisode, getTitle } from "../catalog/catalog";
+import { available, titles } from "../catalog/catalog";
 import type { Progress } from "./storage";
 type Version = { slug: string; updatedAt: number; id: string };
 export type Change = Version &
@@ -11,12 +11,16 @@ export const keyOf = (c: Change) =>
 export function compare(a: Version, b: Version) {
   return a.updatedAt - b.updatedAt || (a.id > b.id ? 1 : a.id < b.id ? -1 : 0);
 }
-export function validChange(input: unknown): input is Change {
+export function validChange(
+  input: unknown,
+  data: typeof titles | null = titles,
+): input is Change {
   if (!input || typeof input !== "object") return false;
   const c = input as Change;
   if (
     typeof c.slug !== "string" ||
-    !getTitle(c.slug) ||
+    !/^[a-z0-9][a-z0-9-]{0,127}$/.test(c.slug) ||
+    (data && !data.some((t) => t.slug === c.slug)) ||
     !Number.isSafeInteger(c.updatedAt) ||
     c.updatedAt <= 0 ||
     c.updatedAt > 8.64e15 ||
@@ -27,7 +31,18 @@ export function validChange(input: unknown): input is Change {
   if (c.kind === "saved") return typeof c.saved === "boolean";
   return (
     c.kind === "progress" &&
-    !!getEpisode(c.slug, c.season, c.episode) &&
+    Number.isSafeInteger(c.season) &&
+    c.season > 0 &&
+    Number.isSafeInteger(c.episode) &&
+    c.episode > 0 &&
+    (!data ||
+      data.some(
+        (t) =>
+          t.slug === c.slug &&
+          available(t).some(
+            (e) => e.season === c.season && e.number === c.episode,
+          ),
+      )) &&
     Number.isFinite(c.durationSeconds) &&
     c.durationSeconds > 0 &&
     Number.isFinite(c.positionSeconds) &&

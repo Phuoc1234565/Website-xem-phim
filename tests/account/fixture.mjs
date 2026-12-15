@@ -6,6 +6,8 @@ const users = new Map(),
   confirmations = new Map(),
   rows = new Map();
 const secret = randomBytes(32);
+const editorial = process.env.EDITORIAL_FIXTURE==="1"
+  ? await (await import("../editorial/database.mjs")).editorialFixture(users) : null;
 function publicUser(user) {
   return {
     id: user.id,
@@ -121,6 +123,8 @@ http
       tokens.delete(req.headers.authorization.slice(7));
       return send({});
     }
+    if (editorial && path==="/rest/v1/rpc/editorial_action" && req.method==="POST")
+      return editorial(user,data.cmd,send);
     if (!user) return send({ msg: "Missing test session" }, 401);
     if (["/rest/v1/saved_titles", "/rest/v1/watch_progress"].includes(path)) {
       const key = [

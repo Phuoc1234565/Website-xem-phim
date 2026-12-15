@@ -1,18 +1,18 @@
+import { published } from "@/features/catalog/public";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Play } from "lucide-react";
-import { getTitle, playable, subtitleLabel, titles, watchPath } from "@/features/catalog/catalog";
+import { playable, subtitleLabel, watchPath } from "@/features/catalog/catalog";
 import { Save } from "@/features/library/Library";
 import { Episodes } from "@/components/Episodes";
-export const dynamicParams = false;
-export function generateStaticParams() { return titles.map(({ slug }) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
-  const t = getTitle((await params).slug);
+  const {slug} = await params;
+  const t=(await published()).find(row=>row.slug===slug);
   return t ? { title: t.name, description: t.description } : {};
 }
 export default async function Detail({ params, searchParams }: { searchParams: Promise<{ mua?: string }>; params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const t = getTitle(slug);
+  const t=(await published()).find(row=>row.slug===slug);
   if (!t) notFound();
   const requested = Number((await searchParams).mua);
   const season = t.seasons.find(s => s.number === requested) ?? t.seasons[0];

@@ -106,5 +106,6 @@ test("callback lỗi, quên và đổi mật khẩu theo hợp đồng", async (
   await page.getByRole("button", { name: "Đổi mật khẩu" }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page.getByRole("button", { name: "Đăng nhập", exact: true })).toBeVisible();
   await login(page, email, watch, "New-fixture-456");
 });
