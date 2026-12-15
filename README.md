@@ -1,25 +1,23 @@
 # Xem Phim AI Mỗi Ngày
 
-Website phim AI nguyên bản. Bản GĐ1 có hai tập After Zero với thoại Quan Thoại và Vietsub, tìm kiếm tiếng Việt không dấu, lọc danh mục, Tủ phim và Xem tiếp trên cùng thiết bị. After the Last Bell và Heaven’s Ninth Gate là phim đang phát triển; chưa có tập phát hành.
+Website xem phim AI nguyên bản. Khách có thể phát, tua và xem tiếp mà không cần tài khoản. GĐ2 thêm đăng ký, đăng nhập, hồ sơ và đồng bộ tủ phim, tiến độ theo tài khoản.
 
 ## Chạy trên Windows
 
-Yêu cầu Node.js 22.12 trở lên. Không cần API key, cơ sở dữ liệu hay Docker.
+Yêu cầu Node.js 22.12 trở lên.
 
-```powershell
+~~~powershell
 npm.cmd ci
 npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
-```
+~~~
 
-Mở http://127.0.0.1:3000/. Hoặc chạy `npm.cmd run build` rồi `npm.cmd run start -- --hostname 127.0.0.1 --port 3000`.
+Mở http://127.0.0.1:3000/. Không đặt biến môi trường thì chạy chế độ khách. Để thử tài khoản, xem [hướng dẫn Supabase GĐ2](docs/gd2-tai-khoan.md), dùng project riêng, không trỏ vào database của dự án khác.
 
-## Công nghệ
+## Nội dung và công nghệ
 
-- Frontend: Next.js App Router, React, TypeScript, Tailwind CSS, Lucide.
-- Video: HTML5, MP4 H.264/AAC, Vietsub đã chèn trong bản phát hiện tại.
-- Dữ liệu: danh mục nội bộ; tiến độ và Tủ phim dùng localStorage. Không có tài khoản hoặc đồng bộ đa thiết bị.
-- Kiểm thử: Vitest, Playwright; có kiểm tra phát, tua và khôi phục mốc cho hai tập After Zero.
+Bản GitHub giữ hai tập After Zero đã có ở GĐ1 (Quan Thoại và Vietsub gắn trong video). Tập hoặc poster đang duyệt trên máy không thuộc lần đẩy GĐ2. Xem [phạm vi nội dung](docs/media-rights.md).
 
-## Nội dung
-
-After Zero là phim ngắn dạng tranh chuyển động. Tập 1: The First Knock (2:06). Tập 2: Shelter 07 (1:57, bản đã sửa tính liền mạch). Poster ngôn tình và tu tiên là ảnh minh họa cho dự án đang phát triển, không phải phim có sẵn. Media GĐ1 cũ vẫn giữ trên máy phát triển, nhưng không đưa vào danh mục hoặc source công khai mới.
+- Next.js App Router, TypeScript, React, Tailwind CSS, Lucide.
+- MP4 HTML5, tiếp tục xem bằng localStorage đối với khách.
+- Supabase Auth SSR, PostgreSQL và RLS đối với tài khoản.
+- Vitest, PGlite và Playwright. Xem [biên bản tiến độ](docs/progress.md).

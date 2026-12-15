@@ -4,6 +4,8 @@ node_modules/
 playwright-report/
 test-results/
 .env*
+!.env.example
+supabase/.temp/
 next-env.d.ts
 
 

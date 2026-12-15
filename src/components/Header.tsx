@@ -4,7 +4,11 @@ import { usePathname } from "next/navigation";
 import { Bookmark, Search } from "lucide-react";
 export function Brand() {
   return (
-    <Link className="brand" href="/" aria-label="Xem Phim AI Mỗi Ngày, trang chủ">
+    <Link
+      className="brand"
+      href="/"
+      aria-label="Xem Phim AI Mỗi Ngày, trang chủ"
+    >
       <svg width="47" height="38" viewBox="0 0 52 40" aria-hidden="true">
         <path
           d="M5 29V11c0-4 3-6 7-4l16 8c4 2 4 6 0 8l-16 9c-4 2-7 1-7-3Z"
@@ -35,10 +39,36 @@ export function Header() {
             ["/", "Trang chủ"],
             ["/kham-pha", "Khám phá"],
             ["/tu-phim", "Tủ phim"],
+            ["/tai-khoan", "Tài khoản"],
           ].map(([href, label]) => (
             <Link
               key={href}
-              href={href}
+              href={
+                href === "/tai-khoan" && !path.startsWith("/tai-khoan")
+                  ? href + "?next=" + encodeURIComponent(path)
+                  : href
+              }
+              onClick={
+                href === "/tai-khoan" && !path.startsWith("/tai-khoan")
+                  ? (event) => {
+                      if (
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      event.preventDefault();
+                      location.assign(
+                        href +
+                          "?next=" +
+                          encodeURIComponent(
+                            location.pathname + location.search + location.hash,
+                          ),
+                      );
+                    }
+                  : undefined
+              }
               aria-current={path === href ? "page" : undefined}
             >
               {label}

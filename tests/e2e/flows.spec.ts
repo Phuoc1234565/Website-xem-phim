@@ -64,7 +64,7 @@ for(const width of [1280,390,360]) test("bố cục " + width, async ({page}) =>
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.screenshot({path:"docs/screenshots/"+name+"-"+width+".png",fullPage: true,animations:"disabled"});
+    await page.screenshot({path:test.info().outputPath(name+"-"+width+".png"),fullPage: true,animations:"disabled"});
   }
   expect(errors).toEqual([]);
 });

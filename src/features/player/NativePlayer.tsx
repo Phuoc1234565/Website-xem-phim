@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import { accountOwner, syncAccount } from "../library/account-store";
 import { clampPosition, readProgress, saveProgress } from "../library/storage";
 type Props = {
   storageKey: string;
@@ -9,13 +10,27 @@ type Props = {
   captions?: string;
   label: string;
 };
-export function NativePlayer({
-  storageKey,
-  url,
-  poster,
-  captions,
-  label,
-}: Props) {
+export function NativePlayer(props: Props) {
+  const [ready, setReady] = useState(() => !accountOwner());
+  useEffect(() => {
+    if (!accountOwner()) return;
+    let mounted = true;
+    void syncAccount().finally(() => {
+      if (mounted) setReady(true);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+  return ready ? (
+    <Video {...props} />
+  ) : (
+    <div className="screen" role="status">
+      Đang tải mốc xem…
+    </div>
+  );
+}
+function Video({ storageKey, url, poster, captions, label }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
   const [attempt, retry] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -24,6 +39,7 @@ export function NativePlayer({
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    const ownerAtMount = accountOwner();
     let ready = false,
       lastWrite = 0,
       interacted = false;
@@ -34,6 +50,7 @@ export function NativePlayer({
     function store() {
       if (
         !v ||
+        ownerAtMount !== accountOwner() ||
         !ready ||
         !interacted ||
         v.seeking ||
@@ -41,7 +58,8 @@ export function NativePlayer({
         v.duration <= 0
       )
         return;
-      if (savedPosition === v.currentTime && savedCompletion === completed) return;
+      if (savedPosition === v.currentTime && savedCompletion === completed)
+        return;
       savedPosition = v.currentTime;
       savedCompletion = completed;
       lastWrite = Date.now();
@@ -121,7 +139,14 @@ export function NativePlayer({
           preload="metadata"
           aria-label={label}
         >
-          {captions && <track kind="subtitles" label="Tiếng Việt" srcLang="vi" src={captions} />}
+          {captions && (
+            <track
+              kind="subtitles"
+              label="Tiếng Việt"
+              srcLang="vi"
+              src={captions}
+            />
+          )}
         </video>
         {status === "loading" && (
           <span className="loading" role="status">

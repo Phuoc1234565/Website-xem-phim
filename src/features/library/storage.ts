@@ -1,3 +1,11 @@
+import {
+  accountItem,
+  accountItems,
+  accountOwner,
+  nextVersion,
+  stage,
+} from "./account-store";
+import { getTitle, titles } from "../catalog/catalog";
 export type Progress = {
   positionSeconds: number;
   durationSeconds: number;
@@ -33,6 +41,13 @@ export function parseProgress(raw: string | null): Progress | null {
   }
 }
 export function readProgress(key: string) {
+  if (accountOwner()) {
+    const item = accountItem(key.slice((prefix + "progress:").length));
+    return item?.kind === "progress" ? item : null;
+  }
+  return guestProgress(key);
+}
+function guestProgress(key: string) {
   try {
     return parseProgress(localStorage.getItem(key));
   } catch {
@@ -40,6 +55,19 @@ export function readProgress(key: string) {
   }
 }
 export function saveProgress(key: string, p: Progress) {
+  if (accountOwner()) {
+    const path = key.slice((prefix + "progress:").length);
+    const [slug, s, e] = path.split("/");
+    stage({
+      ...p,
+      ...nextVersion(path),
+      kind: "progress",
+      slug,
+      season: Number(s),
+      episode: Number(e),
+    });
+    return;
+  }
   try {
     localStorage.setItem(key, JSON.stringify(p));
     window.dispatchEvent(new Event("library-change"));
@@ -48,6 +76,13 @@ export function saveProgress(key: string, p: Progress) {
   }
 }
 export function readSaved(): string[] {
+  if (accountOwner())
+    return accountItems()
+      .filter((c) => c.kind === "saved" && c.saved)
+      .map((c) => c.slug);
+  return guestSaved();
+}
+function guestSaved(): string[] {
   try {
     const value = JSON.parse(localStorage.getItem(prefix + "library") ?? "[]");
     return Array.isArray(value)
@@ -59,6 +94,13 @@ export function readSaved(): string[] {
 }
 export function toggleSaved(slug: string) {
   const saved = readSaved();
+  if (accountOwner())
+    return stage({
+      ...nextVersion(slug),
+      slug,
+      kind: "saved",
+      saved: !saved.includes(slug),
+    });
   try {
     localStorage.setItem(
       prefix + "library",
@@ -73,6 +115,36 @@ export function toggleSaved(slug: string) {
   } catch {
     return false;
   }
+}
+export function guestImportItems() {
+  const id = "00000000-0000-0000-0000-000000000000";
+  const saved = [...new Set(guestSaved())]
+    .filter((s) => getTitle(s))
+    .map((slug) => ({
+      kind: "saved" as const,
+      slug,
+      saved: true,
+      updatedAt: 1,
+      id,
+    }));
+  const progress = titles.flatMap((t) =>
+    t.episodes.flatMap((e) => {
+      const p = guestProgress(progressKey(t.slug, 1, e.number));
+      return p
+        ? [
+            {
+              ...p,
+              kind: "progress" as const,
+              slug: t.slug,
+              season: 1,
+              episode: e.number,
+              id,
+            },
+          ]
+        : [];
+    }),
+  );
+  return { saved, progress };
 }
 export function subscribe(cb: () => void) {
   window.addEventListener("storage", cb);

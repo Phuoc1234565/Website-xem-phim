@@ -73,7 +73,7 @@ export function History() {
             style={{ backgroundImage: "url(/art/after-zero.webp)" }}
           >
             <span className="start-copy">
-              <small>After Zero · 2 tập</small>
+              <small>{featured.name} · {featured.episodes.length} tập</small>
               <strong>
                 <Play size={14} /> Bắt đầu từ tập 1
               </strong>
@@ -81,13 +81,13 @@ export function History() {
           </Link>
           <Link
             className="start-card"
-            href={watchPath(featured.slug, 2)}
+            href={watchPath(featured.slug, featured.episodes.length)}
             style={{ backgroundImage: "url(/art/after-zero.webp)" }}
           >
             <span className="start-copy">
-              <small>After Zero · Shelter 07</small>
+              <small>{featured.name} · {featured.episodes[featured.episodes.length - 1]?.name}</small>
               <strong>
-                <Play size={14} /> Xem tập 2
+                <Play size={14} /> Xem tập {featured.episodes.length}
               </strong>
             </span>
           </Link>
