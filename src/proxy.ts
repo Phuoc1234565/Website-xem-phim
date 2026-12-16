@@ -90,6 +90,7 @@ export const config = {
     "/tai-khoan/:path*",
     "/auth/:path*",
     "/api/thu-vien",
+    "/api/thao-luan",
     "/quan-tri/:path*",
     "/api/quan-tri/:path*",
     "/media/after-zero-1.mp4",

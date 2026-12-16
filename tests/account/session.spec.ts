@@ -33,7 +33,11 @@ test("hai thiết bị, nhập khách tự chọn, offline, tua lùi và đổi 
   page,
   browser,
 }) => {
-  const other = await browser.newContext({ baseURL: "http://127.0.0.1:3257" });
+  // This context simulates API transport failure. Dedicated PWA tests run with workers enabled.
+  const other = await browser.newContext({
+    baseURL: "http://127.0.0.1:3257",
+    serviceWorkers: "block",
+  });
   const second = await other.newPage();
   const a = "a@example.test",
     b = "b@example.test";
@@ -55,8 +59,17 @@ test("hai thiết bị, nhập khách tự chọn, offline, tua lùi và đổi 
     await second.goto("/tu-phim");
     await expect(second.locator(".saved")).toHaveCount(1);
     await second.goto(watch);
-    await second.route("**/api/thu-vien", (r) => r.abort());
+    // Let the initial authenticated snapshot settle before simulating a failed write.
+    await resumed(second, 38);
+    await second.route("**/api/thu-vien", (r) =>
+      r.request().method() === "POST" ? r.abort() : r.fallback(),
+    );
+    const failedWrite = second.waitForEvent("requestfailed", {
+      predicate: (r) => r.url().endsWith("/api/thu-vien") && r.method() === "POST",
+      timeout: 15000,
+    });
     await playAndSeek(second, 7);
+    await failedWrite;
     await expect(second.locator(".sync-notice")).toBeVisible();
     await second.unroute("**/api/thu-vien");
     await second.getByRole("button", { name: "Thử lại", exact: true }).click();

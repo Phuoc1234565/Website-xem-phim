@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { EditorialError, staff } from "@/features/editorial/server";
 import { Workspace } from "@/features/editorial/Workspace";
+import { Moderation } from "@/features/community/Moderation";
+import { communityEnabled } from "@/features/community/config";
 import "./studio.css";
 
 export const metadata = {
@@ -10,8 +12,10 @@ export const metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Admin() {
+  let showModeration = false;
   try {
-    await staff();
+    const { desk } = await staff();
+    showModeration = desk.role === "admin" && communityEnabled();
   } catch (err) {
     return (
       <div className="wrap inner">
@@ -34,5 +38,10 @@ export default async function Admin() {
       </div>
     );
   }
-  return <Workspace />;
+  return (
+    <>
+      <Workspace />
+      {showModeration && <Moderation />}
+    </>
+  );
 }

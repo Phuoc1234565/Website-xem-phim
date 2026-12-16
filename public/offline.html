@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0d1420">
+    <meta name="referrer" content="no-referrer">
+    <meta name="robots" content="noindex">
+    <title>Ngoại tuyến · Xem Phim AI Mỗi Ngày</title>
+    <link rel="icon" href="/icons/phim-192.png">
+    <style>
+      body { margin: 0; min-height: 100svh; display: grid; place-items: center;
+        background: #0d1420; color: #fff4e5; font: 1rem/1.55 system-ui, sans-serif; }
+      main { max-width: 31rem; padding: 1.5rem; text-align: center; overflow-wrap: anywhere; }
+      h1 { font: 600 clamp(2rem, 6vw, 3rem)/1.16 Georgia, serif; margin: .6rem 0; }
+      p { color: #c5cad3; margin: .75rem 0 1.5rem; }
+      button { min-height: 44px; border-radius: .6rem; padding: .65rem 1.65rem;
+        border: 0; color: #251816; background: #ff7866; font: inherit; font-weight: 700; cursor: pointer; }
+      button:focus-visible { outline: 3px solid #ffd58f; outline-offset: 4px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icons/phim-192.png" width="72" height="72" alt="Xem Phim AI Mỗi Ngày">
+      <h1>Bạn đang ngoại tuyến</h1>
+      <p>Kết nối lại mạng để xem phim và mở tài khoản. Phim và thông tin cá nhân không được lưu để xem ngoại tuyến.</p>
+      <button type="button">Thử lại</button>
+    </main>
+    <script>
+      document.querySelector("button").addEventListener("click", () => {
+        // Never replay query strings, callback codes or fragments.
+        const path = location.pathname;
+        location.replace(path === "/offline.html" ? "/" : location.origin + path);
+      });
+    </script>
+  </body>
+</html>

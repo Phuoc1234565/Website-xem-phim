@@ -1,7 +1,9 @@
 import { published } from "@/features/catalog/public";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { MessageCircleQuestion, Play } from "lucide-react";
+import { MessageCircleQuestion, MessagesSquare, Play } from "lucide-react";
+import { Discussion } from "@/features/community/Discussion";
+import { communityEnabled } from "@/features/community/config";
 import { AskFilm } from "@/features/ai/AskFilm";
 import { available, playable, subtitleLabel, watchPath } from "@/features/catalog/catalog";
 import { Save } from "@/features/library/Library";
@@ -20,6 +22,8 @@ export default async function Detail({ params, searchParams }: { searchParams: P
   const episodes = season?.episodes.filter(playable) ?? [];
   const e = episodes[0];
   const released = available(t);
+  const discuss = released.length > 0 && communityEnabled();
+  const milestones = released.map(ep => ({ season: ep.season, episode: ep.number }));
   return (
     <div className="wrap inner">
       <Link className="back" href="/kham-pha">← Khám phá</Link>
@@ -34,6 +38,7 @@ export default async function Detail({ params, searchParams }: { searchParams: P
             {e && <Link className="button primary" href={watchPath(slug, e.number, season.number)}><Play size={16} /> Xem tập {e.number}</Link>}
             <Save slug={slug} />
             {released.length > 0 && <a className="button secondary" href="#hoi-phim"><MessageCircleQuestion size={17} aria-hidden /> Hỏi về phim</a>}
+            {discuss && <a className="button secondary" href="#thao-luan"><MessagesSquare size={17} aria-hidden /> Thảo luận</a>}
           </div>
         </div>
       </div>
@@ -42,9 +47,10 @@ export default async function Detail({ params, searchParams }: { searchParams: P
         <AskFilm
           key={slug + ":" + released.map(ep => ep.sources[0].id).join(",")}
           slug={slug} name={t.name}
-          episodes={released.map(ep => ({ season: ep.season, episode: ep.number }))}
+          episodes={milestones}
         />
       )}
+      {discuss && <Discussion key={slug + released.map(ep => ep.sources[0].id).join(",")} slug={slug} episodes={milestones} />}
     </div>
   );
 }

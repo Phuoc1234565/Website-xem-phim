@@ -48,6 +48,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
           "sb_publishable_local_contract_fixture",
         EDITORIAL_ENABLED: "true",
+        COMMUNITY_ENABLED: "true",
         EDITORIAL_MEDIA_DIR: storage,
         EDITORIAL_GATEWAY: gateway,
       },

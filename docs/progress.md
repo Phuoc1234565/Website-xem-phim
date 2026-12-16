@@ -126,3 +126,20 @@ Các lượt đầu phát hiện lỗi kiểu trong bài kiểm tra, giả đị
 Ảnh kiểm tra tại `test-results/{e2e,media,ai,editorial}/` chỉ giữ trên máy. [Ma trận, lệnh chạy, lỗi, cách tái kiểm, demo và quy trình phát hành](gd6-release.md). Các số trên là kết quả local. Xem [GitHub Actions](https://github.com/Phuoc1234565/Website-xem-phim/actions/workflows/ci.yml) theo đúng SHA để xác nhận kết quả từ xa.
 
 Giới hạn kiểm thử gồm màn hình điện thoại giả lập, Auth và PostgREST mô phỏng, PostgreSQL nhúng, liên kết thay thế giả và HLS ở mức adapter. Firefox/WebKit chưa được cài cho Playwright. Chưa kiểm thiết bị thật, HLS hoặc iframe có quyền phát trực tiếp, SMTP, Supabase thật, tải đồng thời nhiều kết nối hay URL công khai. Không thêm nhà cung cấp AI, thay DB live, đưa phim mới lên mạng hoặc triển khai hosting.
+
+<a id="gd7"></a>
+## GĐ7 · Thảo luận theo mốc xem và PWA
+
+Nền GĐ6 là [80a8bfa](https://github.com/Phuoc1234565/Website-xem-phim/commit/80a8bfa543577987277302eae30df539cae6773a); [workflow GĐ6](https://github.com/Phuoc1234565/Website-xem-phim/actions/runs/49702124668) hoàn tất thành công. GĐ7 tiếp tục trên repo Website-xem-phim; không lấy thay đổi từ repo Xem-Anime-m-i-ng-y. Giữ các thay đổi prompt chưa thuộc phạm vi commit. Không thêm MP4, không thay dữ liệu Supabase production và không cập nhật bản Vercel.
+
+GĐ7 thêm bình luận theo phim, tập và bản phát hành; lọc bài gắn spoiler theo tiến độ đồng bộ của từng tài khoản. Tác giả sửa/xóa bài của mình; người khác có thể báo cáo; quản trị xử lý và ẩn bài. PWA chỉ cache trang báo ngoại tuyến và icon; khi nối mạng lại có thể xem tiếp. Thảo luận mặc định tắt với cấu hình mẫu. Xem [cách chạy, demo và rollback](gd7-community-pwa.md).
+
+| Hạng mục | Kết quả nghiệm thu local |
+| --- | --- |
+| Lint, typecheck, build production, git diff --check | Đạt |
+| Vitest/PGlite | 133/133, gồm 8 ca thảo luận và quyền |
+| Edge 159.0.4402.55 · khách/PWA | 26/26; kiểm desktop 1280 px và mobile mô phỏng 360/390 px |
+| Edge · trình phát và hỏi phim | Media 5/5, hỏi đáp/tìm kiếm 10/10 |
+| Edge · tài khoản và biên tập | Tài khoản 3/3, biên tập 6/6 sau khi sửa fixture và chạy lại |
+
+Đã kiểm tra ca khách và tài khoản mới xem tập 1 không nhận nội dung spoil tập 2 trong HTML/response; sau khi xem đủ tập 2 mới hiện. Quản trị đọc báo cáo và ẩn bài; đăng xuất ở tab khác xóa bài spoil khỏi giao diện. Đã kiểm offline → reload → online và cập nhật service worker, không xóa cache ngoài phạm vi. Kiểm thử chỉ dùng loopback, Auth/REST giả lập và PostgreSQL nhúng. Chưa chạy trên iPhone/Safari thật hoặc Supabase production, chưa xác minh cài PWA ở hệ điều hành thật.

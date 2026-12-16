@@ -81,6 +81,7 @@ http
         challenge: data.code_challenge,
       };
       users.set(u.email, u);
+      await editorial?.addUser(u.id);
       confirmations.set("test-signup-" + u.email, u);
       return send(publicUser(u));
     }
@@ -123,10 +124,26 @@ http
       tokens.delete(req.headers.authorization.slice(7));
       return send({});
     }
-    if (editorial && path==="/rest/v1/rpc/editorial_action" && req.method==="POST")
-      return editorial(user,data.cmd,send);
+    if (editorial && req.method === "POST") {
+      if (path === "/rest/v1/rpc/editorial_action") return editorial.rpc(user, data.cmd, send);
+      if (path === "/rest/v1/rpc/community_action") return editorial.rpc(user, data.cmd, send, true);
+    }
     if (!user) return send({ msg: "Missing test session" }, 401);
     if (["/rest/v1/saved_titles", "/rest/v1/watch_progress"].includes(path)) {
+      const matches = row => [...url.searchParams].every(
+        ([col, v]) => col === "select" || String(row[col]) === v.slice(3),
+      );
+      const single = req.headers.accept?.includes("vnd.pgrst.object");
+      if (editorial && path === "/rest/v1/watch_progress") {
+        try {
+          const result = await editorial.progress(user, req.method === "POST" ? data : null);
+          if (!result) return send(null, 201);
+          const found = result.filter(matches);
+          return send(single ? found[0] : found);
+        } catch {
+          return send({ message: "Invalid progress" }, 400);
+        }
+      }
       const key = [
         path,
         user.id,
@@ -149,14 +166,10 @@ http
         .filter(
           ([k, row]) =>
             k.startsWith(path + "/" + user.id + "/") &&
-            [...url.searchParams].every(
-              ([col, v]) => col === "select" || String(row[col]) === v.slice(3),
-            ),
+            matches(row),
         )
         .map(([, row]) => row);
-      return send(
-        req.headers.accept?.includes("vnd.pgrst.object") ? found[0] : found,
-      );
+      return send(single ? found[0] : found);
     }
     return send({ msg: "unknown fixture endpoint" }, 404);
   })

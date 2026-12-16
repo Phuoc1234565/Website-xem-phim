@@ -96,7 +96,7 @@ function accept(s: Session, c: Change) {
 }
 export async function syncAccount() {
   const s = active;
-  if (!s || s.paused) return;
+  if (!s || s.paused || navigator.onLine === false) return;
   if (s.task) {
     s.again = true;
     return s.task;
@@ -149,7 +149,7 @@ function schedule(s: Session) {
 }
 export function stage(change: Change) {
   const s = active;
-  if (!s || !validChange(change, null)) return false;
+  if (!s || navigator.onLine === false || !validChange(change, null)) return false;
   const old = s.items.get(keyOf(change));
   if (old && compare(change, old.change) <= 0) return true;
   s.items.set(keyOf(change), { change, pending: true });

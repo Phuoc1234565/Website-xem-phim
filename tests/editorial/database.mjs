@@ -57,21 +57,24 @@ export async function editorialFixture(users) {
   await db.exec(`create schema auth; create role anon; create role authenticated;
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as $$
-      select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`);
+      select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    grant usage on schema auth to authenticated;`);
+  await db.exec(readFileSync("supabase/migrations/20261213120502_account_library.sql", "utf8"));
   await db.exec(
     readFileSync("supabase/migrations/20261215102207_editorial.sql", "utf8"),
   );
   await db.exec(readFileSync("supabase/editorial-seed.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261216023442_community.sql", "utf8"));
   await db.query(
     "insert into editorial.gateway(digest) values(sha256(convert_to($1,'UTF8')))",
     [process.env.EDITORIAL_GATEWAY],
   );
-  for (const role of ["editor", "second", "admin", "member"]) {
+  for (const role of ["editor", "second", "admin", "member", "other"]) {
     const id = randomUUID(),
       email = role + "@example.test";
     users.set(email, { id, email, password, confirmed: true });
     await db.query("insert into auth.users values ($1)", [id]);
-    if (role !== "member")
+    if (["editor", "second", "admin"].includes(role))
       await db.query("insert into editorial.staff_roles values ($1,$2)", [
         id,
         role === "second" ? "editor" : role,
@@ -96,9 +99,36 @@ export async function editorialFixture(users) {
       "update editorial.releases set expires = case when $1::boolean then now() - interval '1 second' end where item='after-zero/1/2' and rev=1",
       [expired],
     );
-  return async (user, cmd, send) => {
+  const asActor = (user, work) => db.transaction(async tx => {
+    await tx.exec(user ? "set local role authenticated" : "set local role anon");
+    await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [user?.id ?? ""]);
+    return work(tx);
+  });
+
+  // Both REST progress and community RPC use the same in-memory PostgreSQL
+  // database, including the real owner policies and version trigger.
+  async function progress(user, row) {
+    return asActor(user, async tx => {
+      if (row) {
+        await tx.query(`insert into public.watch_progress
+          (user_id,title_slug,season_number,episode_number,duration_seconds,
+           position_seconds,completed_at,updated_at,change_id)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+          on conflict (user_id,title_slug,season_number,episode_number) do update set
+          duration_seconds=excluded.duration_seconds,position_seconds=excluded.position_seconds,
+          completed_at=excluded.completed_at,updated_at=excluded.updated_at,change_id=excluded.change_id`,
+          [row.user_id, row.title_slug, row.season_number, row.episode_number,
+            row.duration_seconds, row.position_seconds, row.completed_at, row.updated_at, row.change_id]);
+        return null;
+      }
+      return (await tx.query("select * from public.watch_progress")).rows;
+    });
+  }
+
+  async function rpc(user, cmd, send, community = false) {
     try {
       if (
+        !community &&
         process.env.EDITORIAL_TEST_CONTROLS === "1" &&
         cmd?.action === "fixture" &&
         cmd.key === password
@@ -114,26 +144,21 @@ export async function editorialFixture(users) {
         } else return send({ message: "Bad fixture mode" }, 400);
         return send({ ok: true });
       }
-      if (cmd?.action === "visible" && fault?.mode === "visibility-offline") {
+      if (!community && cmd?.action === "visible" && fault?.mode === "visibility-offline") {
         fault = null;
         return send({ message: "Fixture visibility offline", code: "08006" }, 503);
       }
-      if (cmd?.action === "catalog" && fault && fault.mode !== "visibility-offline" && --fault.remaining === 0) {
+      if (!community && cmd?.action === "catalog" && fault && fault.mode !== "visibility-offline" && --fault.remaining === 0) {
         const { mode } = fault;
         fault = null;
         if (mode === "unavailable")
           return send({ message: "Fixture catalog offline", code: "08006" }, 503);
         await setExpiry(true);
       }
-      const result = await db.transaction(async (tx) => {
-        await tx.exec(
-          user ? "set local role authenticated" : "set local role anon",
-        );
-        await tx.query("select set_config('request.jwt.claim.sub',$1,true)", [
-          user?.id ?? "",
-        ]);
+      const result = await asActor(user, async (tx) => {
         const q = await tx.query(
-          "select public.editorial_action($1::jsonb) as result",
+          community ? "select public.community_action($1::jsonb) as result"
+            : "select public.editorial_action($1::jsonb) as result",
           [JSON.stringify(cmd)],
         );
         return q.rows[0].result;
@@ -145,5 +170,6 @@ export async function editorialFixture(users) {
         err.code === "42501" ? 403 : 400,
       );
     }
-  };
+  }
+  return { rpc, progress, addUser: id => db.query("insert into auth.users values ($1)", [id]) };
 }

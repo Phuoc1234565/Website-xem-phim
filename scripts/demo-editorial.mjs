@@ -30,6 +30,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3258",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_local_contract_fixture",
   EDITORIAL_ENABLED: "true",
+  COMMUNITY_ENABLED: "true",
   EDITORIAL_GATEWAY: gateway,
   EDITORIAL_MEDIA_DIR: dir,
 };
@@ -44,7 +45,7 @@ console.log(
   "\nDữ liệu thử trong RAM. Mở http://127.0.0.1:3257/quan-tri bằng hai hồ sơ trình duyệt.",
 );
 console.log(
-  "Biên tập editor@example.test · Quản trị admin@example.test · Hội viên member@example.test",
+  "Biên tập editor@example.test · Quản trị admin@example.test · Hội viên member@example.test và other@example.test",
 );
 const app = spawn(
   process.execPath,

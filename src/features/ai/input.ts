@@ -1,4 +1,5 @@
 import type { FilmQuestion } from "./types";
+import { readBoundedJson } from "../../lib/read-json";
 
 function fields(value: unknown, keys: string[]): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value) &&
@@ -18,32 +19,8 @@ export function parseQuestion(value: unknown): FilmQuestion | null {
   return { slug, question: question.trim(), through: { season: through.season, episode: through.episode } };
 }
 
-// Enforce the same limit even on chunked requests without Content-Length.
 export async function readQuestion(request: Request) {
-  const limit = 4096;
-  if (Number(request.headers.get("content-length")) > limit) return 413;
-  const reader = request.body?.getReader();
-  if (!reader) return 400;
-  const bytes = new Uint8Array(limit);
-  let length = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (length + value.length > limit) {
-        void reader.cancel().catch(() => {});
-        return 413;
-      }
-      bytes.set(value, length);
-      length += value.length;
-    }
-    const json = new TextDecoder("utf-8", { fatal: true }).decode(bytes.subarray(0, length));
-    return parseQuestion(JSON.parse(json)) ?? 400;
-  } catch {
-    return 400;
-  } finally {
-    reader.releaseLock();
-  }
+  return readBoundedJson(request, 4096, parseQuestion);
 }
 
 // Shared by all guests and members on this single-process demo. Never key a

@@ -1,0 +1,174 @@
+.section {
+  margin-top: 2.25rem;
+  scroll-margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.reports {
+  max-width: 1200px;
+  padding-block: 1rem 4rem;
+  border-top: 1px solid var(--line);
+  margin-top: 0;
+}
+.scope, .row, .tools, .action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.scope {
+  margin: -.3rem 0 1rem;
+  color: var(--gold);
+  flex-wrap: nowrap;
+  align-items: baseline;
+}
+.scope svg, .action svg {
+  flex-shrink: 0;
+  align-self: center;
+}
+.row {
+  justify-content: space-between;
+}
+.row h3 {
+  font: 600 1.125rem/1.3 "Source Sans 3 Variable", sans-serif;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(17.5rem, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 3.5rem);
+}
+.write {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: .875rem;
+  padding: clamp(1rem, 2vw, 1.6rem);
+}
+.write > p {
+  margin-bottom: 1rem;
+}
+.list {
+  min-width: 0;
+}
+.composer, .field, .dialog form {
+  display: grid;
+  gap: .9rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.field {
+  gap: .4rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.field select, .field textarea {
+  min-width: 0;
+  width: 100%;
+  padding: .6rem .75rem;
+  border: 1px solid #77869c;
+  border-radius: .5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.field textarea {
+  resize: vertical;
+}
+.field textarea::placeholder, .section small, .dialog small, .entry time {
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 400;
+}
+.section :focus-visible, .dialog :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+.section button:disabled {
+  background: #374253;
+  color: #c3cad5;
+  border-color: transparent;
+  cursor: default;
+}
+.entry {
+  border-top: 1px solid var(--line);
+  padding-block: 1rem .55rem;
+}
+.entry strong {
+  font-size: 1rem;
+}
+.mark {
+  display: block;
+  margin-block: .25rem .5rem;
+  color: var(--gold);
+  font-size: .9rem;
+}
+.mark svg {
+  display: inline-block;
+  vertical-align: -.1em;
+}
+.body {
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.tools {
+  gap: 1rem;
+}
+.action {
+  color: #ffb3a6;
+  font-weight: 600;
+  min-height: 2.75rem;
+}
+.action:hover {
+  text-decoration: underline;
+  text-underline-offset: .25rem;
+}
+.success, .error, .empty {
+  padding: .875rem 1rem;
+  margin-block: .75rem;
+  background: #162f31;
+  color: #a4ecd6;
+  border-radius: .625rem;
+}
+.empty {
+  color: var(--muted);
+  background: transparent;
+  border: 1px dashed #ffffff45;
+  margin-top: 0;
+  padding-block: 2rem;
+  text-align: center;
+}
+.error {
+  background: #40272c;
+  color: #ffc2ad;
+}
+.dialog {
+  width: min(92vw, 32rem);
+  max-height: 90dvh;
+  padding: clamp(1.125rem, 4vw, 2rem);
+  margin: auto;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+.dialog::backdrop {
+  background: #050a14c9;
+}
+.dialog h3 {
+  font-size: 1.4rem;
+}
+.dialog .tools {
+  justify-content: flex-end;
+}
+.dialog .body {
+  max-height: 36dvh;
+  overflow-y: auto;
+}
+@media (max-width: 48rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
