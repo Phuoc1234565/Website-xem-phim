@@ -1,8 +1,9 @@
 import { published } from "@/features/catalog/public";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Play } from "lucide-react";
-import { playable, subtitleLabel, watchPath } from "@/features/catalog/catalog";
+import { MessageCircleQuestion, Play } from "lucide-react";
+import { AskFilm } from "@/features/ai/AskFilm";
+import { available, playable, subtitleLabel, watchPath } from "@/features/catalog/catalog";
 import { Save } from "@/features/library/Library";
 import { Episodes } from "@/components/Episodes";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,6 +19,7 @@ export default async function Detail({ params, searchParams }: { searchParams: P
   const season = t.seasons.find(s => s.number === requested) ?? t.seasons[0];
   const episodes = season?.episodes.filter(playable) ?? [];
   const e = episodes[0];
+  const released = available(t);
   return (
     <div className="wrap inner">
       <Link className="back" href="/kham-pha">← Khám phá</Link>
@@ -31,10 +33,18 @@ export default async function Detail({ params, searchParams }: { searchParams: P
           <div className="actions">
             {e && <Link className="button primary" href={watchPath(slug, e.number, season.number)}><Play size={16} /> Xem tập {e.number}</Link>}
             <Save slug={slug} />
+            {released.length > 0 && <a className="button secondary" href="#hoi-phim"><MessageCircleQuestion size={17} aria-hidden /> Hỏi về phim</a>}
           </div>
         </div>
       </div>
       {season && <Episodes title={t} season={season.number} />}
+      {released.length > 0 && (
+        <AskFilm
+          key={slug + ":" + released.map(ep => ep.sources[0].id).join(",")}
+          slug={slug} name={t.name}
+          episodes={released.map(ep => ({ season: ep.season, episode: ep.number }))}
+        />
+      )}
     </div>
   );
 }

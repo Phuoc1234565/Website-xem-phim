@@ -88,8 +88,39 @@ export async function editorialFixture(users) {
       );
     }
   }
+  // Only the isolated Playwright process can arm these one-shot catalog faults.
+  // Expire the actual PGlite release so both the public view and file RPC see it.
+  let fault = null;
+  const setExpiry = (expired) =>
+    db.query(
+      "update editorial.releases set expires = case when $1::boolean then now() - interval '1 second' end where item='after-zero/1/2' and rev=1",
+      [expired],
+    );
   return async (user, cmd, send) => {
     try {
+      if (
+        process.env.EDITORIAL_TEST_CONTROLS === "1" &&
+        cmd?.action === "fixture" &&
+        cmd.key === password
+      ) {
+        if (cmd.mode === "reset") {
+          fault = null;
+          await setExpiry(false);
+        } else if (
+          ["expired", "unavailable"].includes(cmd.mode) &&
+          [1, 2].includes(cmd.read)
+        ) {
+          fault = { mode: cmd.mode, remaining: cmd.read };
+        } else return send({ message: "Bad fixture mode" }, 400);
+        return send({ ok: true });
+      }
+      if (cmd?.action === "catalog" && fault && --fault.remaining === 0) {
+        const { mode } = fault;
+        fault = null;
+        if (mode === "unavailable")
+          return send({ message: "Fixture catalog offline", code: "08006" }, 503);
+        await setExpiry(true);
+      }
       const result = await db.transaction(async (tx) => {
         await tx.exec(
           user ? "set local role authenticated" : "set local role anon",

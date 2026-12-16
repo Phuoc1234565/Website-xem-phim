@@ -1,0 +1,149 @@
+.section {
+  margin-top: 32px;
+  scroll-margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.title {
+  color: var(--gold);
+  font: 500 18px/1.35 var(--serif);
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  border-radius: 14px;
+  background: linear-gradient(115deg, #1e293b 0%, var(--panel) 58%);
+  border: 1px solid var(--line);
+}
+.scope, .compose {
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 30px);
+}
+.scope {
+  border-right: 1px solid var(--line);
+}
+.row, .local, .change, .samples, .result a, .error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+  margin: -7px 0 4px;
+}
+.mark {
+  display: inline-block;
+}
+.row strong {
+  text-wrap: balance;
+  flex: 1 1 165px;
+  font-size: 17px;
+}
+.change {
+  color: #ffad9c;
+  font-weight: 600;
+  min-height: 42px;
+}
+.local {
+  margin-top: 14px;
+  color: var(--gold);
+  font-size: 14px;
+}
+.section label {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.picker {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.field {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.field input, .picker select {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 9px 12px;
+  color: var(--ink);
+  font-size: 16px;
+  background: #0e1623;
+  border: 1px solid #ffffff4d;
+  border-radius: 9px;
+}
+.field input::placeholder {
+  color: var(--muted);
+}
+.field button {
+  color: #221416;
+  background: #ff8876;
+  min-height: 44px;
+}
+.field button:hover:not(:disabled) {
+  background: #ffa190;
+}
+.field button:disabled {
+  cursor: default;
+  background: #374253;
+  border-color: #ffffff1f;
+  color: #c3cad5;
+}
+.samples {
+  margin-top: 14px;
+}
+.samples button {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: #e5e8ef;
+  border-radius: 18px;
+  border: 1px solid #ffffff3d;
+  background: #ffffff06;
+}
+.samples button:hover {
+  border-color: var(--accent);
+  background: #ff786610;
+}
+.result, .error {
+  margin-top: 18px;
+  border-left: 3px solid var(--gold);
+  padding-left: 15px;
+  font-size: 17px;
+}
+.result a {
+  display: inline-flex;
+  color: var(--gold);
+  min-height: 40px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.result a:hover, .change:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.error {
+  border-color: var(--accent);
+  justify-content: space-between;
+}
+@media (max-width: 840px) {
+  .panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scope {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 540px) {
+  .field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .samples button {
+    min-height: 42px;
+  }
+}

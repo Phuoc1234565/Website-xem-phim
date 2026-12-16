@@ -75,3 +75,31 @@ npm.cmd run demo:editorial
 Xem [hướng dẫn chạy, ma trận quyền, lệnh nghiệm thu và xử lý sự cố](gd4-editorial.md).
 
 **Rà soát trước khi đẩy GitHub:** Đối chiếu prompt GĐ4 và giữ mã tài sản/dấu kiểm tệp ở server. Xác minh lại lint, typecheck, build, 40/40 Vitest và 20/20 Chrome (14 web, 2 media, 2 tài khoản, 2 biên tập). Không thêm video hoặc ảnh vào commit.
+
+<a id="gd5"></a>
+## GĐ5 · Tìm phim tự nhiên và hỏi theo mốc đã xem
+
+**Ngày 16/12/2026.** Repo Anime ở `D:\Xem Anime Moi Ngay` có origin khác, HEAD `4247c49` và nhiều thay đổi GĐ3 đang dở. Đã giữ nguyên thư mục đó. Đối chiếu GitHub HEAD của `Phuoc1234565/Website-xem-phim` và bản sạch `D:\Website-xem-phim-GD4` (nhánh `gd4-editorial`) cùng ở [85b787b5a66eef4afea8c714335677430e60e725](https://github.com/Phuoc1234565/Website-xem-phim/commit/85b787b5a66eef4afea8c714335677430e60e725). Bản làm việc mới ở `D:\Website-xem-phim-GD5`, nhánh `gd5-ai`, origin trỏ đúng Website-xem-phim. Working tree ban đầu sạch, Vitest nền 40/40. Phần GĐ5 chưa commit nên chưa có SHA ứng viên riêng.
+
+Đã đọc AGENTS, Super Prompt và prompt GĐ5, README, tiến độ, quyền nội dung, hướng dẫn GĐ2–4, tài liệu Route Handlers và ranh giới client/server của Next.js đi kèm. Đã đối chiếu luồng phiên, thư viện, định danh mùa/tập, nguồn công khai, SQL về quyền và con trỏ bản phát, seed, ẩn, quay lui cùng fixture tài khoản và biên tập. Hai MP4 After Zero gốc trùng SHA-256 đã khai báo. Ghi chú được rà trên Vietsub của hai bản đó. Không chép tệp từ repo Anime, không đổi poster, video, migration hay DB live.
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| Lint, typecheck, build webpack và git diff --check | Đạt trên Windows, Node 24.21.0, Next.js 16.5.1 |
+| Vitest | Đạt 125/125. Gồm 40 ca hồi quy, 24 ca tìm và 61 ca hỏi đáp, dữ liệu, adapter và API |
+| Hỏi đáp local | 19/19 câu có bằng chứng trực tiếp trả đúng dữ kiện và đúng tập. 22/22 câu không được hỗ trợ bị chặn, không gọi bộ chọn. Kiểm thêm giới thiệu an toàn, hash sai và thiếu nguồn |
+| Adapter giả | 0 ghi chú cấm đi vào payload được kiểm, 0 câu kiểm thử tiết lộ ngoài mốc, 0 dẫn nguồn sai. Đã kiểm tuple nhiều mùa, dữ liệu tổng hợp lẫn bản cũ, nháp, nguồn ẩn, phim khác, timeout, mã hoặc JSON lạ và kiểm tra lại sau khi chọn |
+| Chrome GĐ5 | Đạt 9/9. Tìm, bỏ tiêu chí, đổi mốc, hỏi lại, dẫn nguồn, hủy phản hồi đến trễ, xử lý 429, kiểm tra HTTP và HTML. Đã xem ảnh ở 360, 390, 1280 px trong test-results/gd5-ai |
+| Chrome E2E và media | Đạt 14/14 và 2/2. Hai tập dài 126 và 117 giây, phát, tua, reload đúng vị trí riêng, đổi tập và Range 206 cho bytes 20–99 |
+| Chrome tài khoản | Đạt 3/3. Supabase SDK thật với Auth và REST giả lập. Mốc xem dở không tự mở nội dung. Đã kiểm đổi tài khoản, đăng xuất ở tab khác, khách, đồng bộ và khôi phục |
+| Chrome biên tập | Đạt 4/4. SQL GĐ4 trên PGlite, Auth và RPC qua loopback. Đã thử vòng duyệt, sửa nháp, đổi bản, ẩn, quay lui, hết quyền và mất DB ở lần đọc đầu lẫn lần kiểm cuối. Lỗi kho trả 503 |
+| Chưa đạt | Không còn bài lỗi trong các bộ đã chạy |
+| Chưa kiểm | Thiết bị iPhone/Safari thật, Supabase hoặc SMTP live, HLS live, cạnh tranh nhiều kết nối PostgreSQL, hàng rào giới hạn nhiều instance và nhà cung cấp model thật. Chưa đo chất lượng, p50/p95, quota hay chi phí nhà cung cấp |
+
+**Phạm vi số liệu.** Các con số trên chỉ mô tả corpus và fixture đã chạy. Bản local chỉ khớp các mẫu đã rà, có thể từ chối cách diễn đạt khác. Đã sửa lý do “Khớp tên” khi người xem chỉ lọc thể loại và giữ cụm mùa/tập trên cùng dòng. Đã kiểm gói JavaScript client không chứa mã ghi chú mẫu, dấu hash đã rà, tên biến khóa mô hình hay dữ kiện fixture riêng. Thời gian xử lý thành công trên máy chủ có trong header `Server-Timing`, không lưu nội dung hỏi đáp.
+
+**Tệp chính.** Trang `src/app/kham-pha/page.tsx`, `src/components/{Catalog.tsx,Search.module.css}`, `src/features/catalog/{public,search}.ts`, `src/app/anime/[slug]/page.tsx`, `src/app/api/ai/hoi-phim/route.ts`, `src/features/ai/`, `.env.example`, `package.json`, `playwright.{ai,editorial}.config.ts`, `tests/unit/{ai,search}.test.ts`, `tests/{ai,account,editorial}/`, README và tài liệu GĐ5.
+
+Xem [lệnh đã chạy, sơ đồ dữ liệu, cách thêm ghi chú, kịch bản demo 3 phút và giới hạn](gd5-ai.md). Ở thời điểm nghiệm thu ban đầu, chưa commit, push hay deploy; chưa chạy Docker và chưa làm GĐ5B/GĐ6.
+
+**Kiểm tra trước khi phát hành:** Lint, typecheck, build, 125/125 Vitest và 9/9 bài Edge GĐ5 đã được chạy lại. Bản demo Render chỉ bật tra cứu local, không cấu hình Supabase, bộ quản trị hoặc model ngoài.

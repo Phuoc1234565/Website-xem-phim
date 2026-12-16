@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Browser } from "@playwright/test";
 import { playAndSeek, resumed } from "../video";
+import type { Desk } from "../../src/features/editorial/types";
 
 const title = "Vệt sáng mẫu",
   slug = "vet-sang-mau",
@@ -52,7 +53,33 @@ async function post(p: Page, action: string, version: number, extra = {}) {
     data: { action, item, version, ...extra },
   });
 }
+async function askSummary(
+  p: Page,
+  { film = "after-zero", season = 1, episode = 2, status = 200 } = {},
+) {
+  const res = await p.request.post("/api/ai/hoi-phim", {
+    headers: { Origin: "http://127.0.0.1:3257" },
+    data: {
+      slug: film,
+      through: { season, episode },
+      question: "Tóm tắt tập " + episode,
+    },
+  });
+  expect(res.status()).toBe(status);
+  expect(res.headers()["cache-control"]).toContain("no-store");
+  const body = await res.json();
+  expect(JSON.stringify(body)).not.toContain(evidence);
+  expect(JSON.stringify(body)).not.toContain("test-pattern");
+  if (body.kind === "answer") {
+    expect(body.citation).toEqual({
+      season, episode, href: "/xem/" + film + "/" + season + "/" + episode,
+    });
+  } else expect(body).not.toHaveProperty("citation");
+  return body;
+}
+
 async function absent(p: Page) {
+  await askSummary(p, { film: slug, season: 2, episode: 1, status: 404 });
   for (const path of [
     "/",
     "/kham-pha",
@@ -173,6 +200,8 @@ test("biên tập, trả về, duyệt, sửa, quay lui và ẩn", async ({
   expect(catalog).toContain(title);
   expect(catalog).not.toContain(evidence);
   expect(catalog).not.toContain("test-pattern");
+  const sample = await askSummary(page, { film: slug, season: 2, episode: 1 });
+  expect(sample.kind).toBe("unknown");
   await page.goto("/lich-phat");
   await page.locator(".airing").filter({ hasText: title }).click();
   await button(page, "Thêm vào tủ phim").click();
@@ -262,6 +291,8 @@ test("hai tập seed, ẩn chặn tệp cũ và khôi phục đúng mốc", asyn
 }) => {
   const admin = await actor(browser, "admin");
   const seed = "after-zero/1/1";
+  const answer = await askSummary(page, { episode: 1 });
+  expect(answer.kind).toBe("answer");
   const url = "/media/ban/" + seed + "/1/video.mp4";
   await page.goto("/xem/" + seed);
   await playAndSeek(page, 12);
@@ -277,6 +308,9 @@ test("hai tập seed, ẩn chặn tệp cũ và khôi phục đúng mốc", asyn
   expect(
     (await post(admin, "hide", 1, { item: seed, reason: "quality" })).status(),
   ).toBe(200);
+  const hidden = await askSummary(page, { episode: 1 });
+  expect(hidden.kind).toBe("unknown");
+  expect(hidden.text).not.toContain(answer.text);
   expect((await page.request.get(url)).status()).toBe(404);
   expect((await page.reload())?.status()).toBe(404);
   await page.goto("/");
@@ -295,5 +329,71 @@ test("hai tập seed, ẩn chặn tệp cũ và khôi phục đúng mốc", asyn
   ).toBe(200);
   await page.goto("/xem/" + seed);
   await resumed(page, 12);
+  expect(await askSummary(page, { episode: 1 })).toEqual(answer);
   await admin.close();
+});
+
+test("GĐ5 · bản nháp không ảnh hưởng ghi chú, bản mới không kế thừa ghi chú khi chưa rà", async ({
+  browser, page,
+}) => {
+  const editor = await actor(browser, "editor");
+  const admin = await actor(browser, "admin");
+  const seed = "after-zero/1/2";
+  const original = await askSummary(page);
+  expect(original.kind).toBe("answer");
+  const desk: Desk = await (await editor.request.get(api)).json();
+  const row = desk.items.find((entry) => entry.id === seed)!;
+  const reviewed = row.history.find((entry) => entry.rev === row.live)!;
+  const body = {
+    ...reviewed.body,
+    asset: "test-pattern",
+    captions: "webvtt",
+    cut: "Bảng màu kiểm thử",
+    evidence,
+  };
+  const save = await post(editor, "save", row.version, { item: seed, body });
+  expect(save.status()).toBe(200);
+  expect(await askSummary(page)).toEqual(original);
+  const submit = await post(editor, "submit", row.version + 1, { item: seed });
+  expect(submit.status()).toBe(200);
+  const publish = await post(admin, "publish", row.version + 2, { item: seed });
+  expect(publish.status()).toBe(200);
+  const unreviewed = await askSummary(page);
+  expect(unreviewed.kind).toBe("unknown");
+  expect(unreviewed.text).not.toContain(original.text);
+  const rollback = await post(admin, "rollback", row.version + 3, {
+    item: seed, rev: reviewed.rev, reason: "correction",
+  });
+  expect(rollback.status()).toBe(200);
+  expect(await askSummary(page)).toEqual(original);
+  await Promise.all([editor.close(), admin.close()]);
+});
+
+test("GĐ5 · hết quyền hoặc mất DB ở lần đọc đầu và khi kiểm lại đều loại câu trả lời", async ({
+  page,
+}) => {
+  const arm = async (mode: "reset" | "expired" | "unavailable", read?: number) => {
+    const res = await page.request.post(
+      "http://127.0.0.1:3258/rest/v1/rpc/editorial_action",
+      { data: { cmd: { action: "fixture", key: process.env.EDITORIAL_TEST_PASSWORD, mode, read } } },
+    );
+    expect(res.status()).toBe(200);
+  };
+  const original = await askSummary(page);
+  expect(original.kind).toBe("answer");
+  for (const read of [1, 2]) {
+    try {
+      await arm("expired", read);
+      const expired = await askSummary(page);
+      expect(expired.kind).toBe("unknown");
+      expect(expired.text).not.toContain(original.text);
+      expect((await page.request.get(original.citation.href)).status()).toBe(404);
+    } finally {
+      await arm("reset");
+    }
+    await arm("unavailable", read);
+    const offline = await askSummary(page, { status: 503 });
+    expect(JSON.stringify(offline)).not.toContain(original.text);
+    expect(await askSummary(page)).toEqual(original);
+  }
 });

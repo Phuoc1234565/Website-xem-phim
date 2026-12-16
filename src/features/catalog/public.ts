@@ -69,7 +69,7 @@ function assemble(rows: Published[]) {
 }
 
 // React cache deduplicates within a render only. Never fall back on a managed read error.
-export const published = cache(async (): Promise<Title[]> => {
+export async function readPublished(): Promise<Title[]> {
   await connection();
   if (!managed()) return titles;
   const db = await serverClient();
@@ -77,4 +77,6 @@ export const published = cache(async (): Promise<Title[]> => {
   const rows = await rpc<Published[]>(db, { action: "catalog" });
   if (!Array.isArray(rows)) throw unavailable();
   return assemble(rows);
-});
+}
+
+export const published = cache(readPublished);

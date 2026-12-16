@@ -2,6 +2,12 @@
 
 Website xem phim AI nguyên bản. Khách có thể phát, tua và xem tiếp mà không cần tài khoản. GĐ2 thêm đăng ký, đăng nhập, hồ sơ và đồng bộ tủ phim, tiến độ theo tài khoản.
 
+## GĐ5 · Tìm phim và hỏi theo mốc đã xem
+
+Chạy local bằng `npm.cmd run dev -- --hostname 127.0.0.1 --port 3105` sau khi cài phụ thuộc. Mở [Khám phá](http://127.0.0.1:3105/kham-pha), tìm “mạt thế, giọng Trung, có Vietsub”, chọn After Zero rồi vào **Hỏi về phim**. Xác nhận tập đã xem hết và thử “Ren có dị năng gì?”. Đổi mốc sẽ xóa câu trả lời cũ.
+
+Tra cứu dùng ghi chú của hai tập công khai, có dẫn nguồn và không cần khóa API. Chưa bật nhà cung cấp AI. Xem [demo 3 phút, kiến trúc, cách rà ghi chú và lệnh kiểm thử](docs/gd5-ai.md) cùng [kết quả kiểm tra](docs/progress.md#gd5).
+
 ## GĐ4 · Quản trị nội dung
 
 Đọc [hướng dẫn biên tập, thiết lập và khôi phục](docs/gd4-editorial.md). Sau khi cài phụ thuộc, dùng `npm.cmd run demo:editorial`, nhập một mật khẩu thử và mở [khu quản trị local](http://127.0.0.1:3257/quan-tri). Dùng hai hồ sơ trình duyệt với `editor@example.test` và `admin@example.test` để thử quy trình tạo nháp, xem thử, trả về, duyệt, quay lui và ẩn. Demo tạo tệp thử tổng hợp và PostgreSQL trong RAM. Không dùng tài khoản thật.

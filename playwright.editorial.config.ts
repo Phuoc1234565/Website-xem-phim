@@ -29,6 +29,7 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         EDITORIAL_FIXTURE: "1",
+        EDITORIAL_TEST_CONTROLS: "1",
         EDITORIAL_MEDIA_DIR: storage,
         EDITORIAL_GATEWAY: gateway,
         EDITORIAL_TEST_PASSWORD: password,

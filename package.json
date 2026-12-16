@@ -13,6 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
+    "test:ai": "playwright test --config playwright.ai.config.ts",
     "test:media": "playwright test --config playwright.media.config.ts",
     "demo:editorial": "node scripts/demo-editorial.mjs",
     "test:editorial": "playwright test --config playwright.editorial.config.ts",

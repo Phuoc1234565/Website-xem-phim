@@ -109,3 +109,61 @@ test("callback lỗi, quên và đổi mật khẩu theo hợp đồng", async (
   await expect(page.getByRole("button", { name: "Đăng nhập", exact: true })).toBeVisible();
   await login(page, email, watch, "New-fixture-456");
 });
+
+test("GĐ5 · chỉ gợi ý mốc của phiên hiện tại, đăng xuất ở tab khác xóa câu trả lời", async ({
+  page,
+}) => {
+  const detail = "/anime/after-zero";
+  // Leave a different episode in guest storage on this shared device.
+  await page.goto("/xem/after-zero/1/2");
+  await playAndSeek(page, 20);
+  await signup(page, "first-ask@example.test");
+  await page.goto(watch);
+  const synced = page.waitForResponse((response) =>
+    response.url().endsWith("/api/thu-vien") &&
+    response.request().method() === "POST" &&
+    response.request().postDataJSON().positionSeconds === 17,
+  );
+  await playAndSeek(page, 17);
+  expect((await synced).ok()).toBe(true);
+
+  // A fresh tab must load the account's partial progress via the GĐ2 API.
+  const reader = await page.context().newPage();
+  await reader.goto(detail);
+  const panel = reader.getByRole("region", { name: /Hỏi về phim/ });
+  const change = panel.getByRole("button", { name: "Đổi mốc" });
+  const milestone = panel.getByRole("combobox", { name: /Bạn đã xem hết/ });
+  const citation = panel.getByRole("link", { name: /Mùa 1, Tập 1/ });
+  await expect(panel).toContainText("Chưa xem");
+  await change.click();
+  await expect(panel.getByText("Lần xem gần nhất · Mùa 1, Tập 1", { exact: true })).toBeVisible();
+  await expect(panel).not.toContainText("Lần xem gần nhất · Mùa 1, Tập 2");
+  await expect(milestone).toHaveValue("");
+  await milestone.selectOption("1/1");
+  await panel.getByRole("button", { name: "Xác nhận mốc" }).click();
+  await panel.getByRole("textbox", { name: "Câu hỏi của bạn" }).fill("Tóm tắt tập 1");
+  const sent = reader.waitForRequest("**/api/ai/hoi-phim");
+  await panel.getByRole("button", { name: "Gửi câu hỏi" }).click();
+  expect((await sent).postDataJSON()).toEqual({
+    slug: "after-zero",
+    through: { season: 1, episode: 1 },
+    question: "Tóm tắt tập 1",
+  });
+  await expect(citation).toHaveAttribute("href", watch);
+
+  await page.goto("/tai-khoan/ho-so");
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await expect(page.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
+  await expect(citation).toHaveCount(0);
+  await expect(panel).toContainText("Chưa xem");
+  await reader.close();
+
+  await signup(page, "second-ask@example.test");
+  await page.goto(detail);
+  const other = page.getByRole("region", { name: /Hỏi về phim/ });
+  await expect(other).toContainText("Chưa xem");
+  await other.getByRole("button", { name: "Đổi mốc" }).click();
+  await expect(other.getByRole("combobox")).toHaveValue("");
+  await expect(other).not.toContainText("Lần xem gần nhất");
+  await expect(other.getByRole("link", { name: /Mùa 1, Tập 1/ })).toHaveCount(0);
+});
