@@ -103,3 +103,26 @@ Xem [hướng dẫn chạy, ma trận quyền, lệnh nghiệm thu và xử lý 
 Xem [lệnh đã chạy, sơ đồ dữ liệu, cách thêm ghi chú, kịch bản demo 3 phút và giới hạn](gd5-ai.md). Ở thời điểm nghiệm thu ban đầu, chưa commit, push hay deploy; chưa chạy Docker và chưa làm GĐ5B/GĐ6.
 
 **Kiểm tra trước khi phát hành:** Lint, typecheck, build, 125/125 Vitest và 9/9 bài Edge GĐ5 đã được chạy lại. Bản demo Render chỉ bật tra cứu local, không cấu hình Supabase, bộ quản trị hoặc model ngoài.
+
+<a id="gd6"></a>
+## GĐ6 · Kiểm thử, khả năng truy cập và phát hành
+
+Ngày 16/12/2026, Windows, Node 24.21.0, Next.js 16.5.1. Trong `D:\Website-xem-phim-GD5`, nhánh ban đầu `gd5-ai`. Sau `git fetch origin`, HEAD và `origin/main` cùng là [515bea9](https://github.com/Phuoc1234565/Website-xem-phim/commit/515bea90c95d9926de336c8586b1360dad113c7c). Kiểm tra tổ tiên trả 0. Không cần fast-forward. Giữ nguyên hai prompt GĐ2/GĐ3 đã xóa, Super Prompt đã chỉnh và hai prompt mới chưa theo dõi. Không đưa các thay đổi đó vào bản phát hành.
+
+Đã kiểm SHA-256 của hai MP4 After Zero khớp seed. Dùng Microsoft Edge 159.0.4402.55, thao tác trực tiếp ở `http://127.0.0.1:3106/` từ trang chủ qua Khám phá, tìm “mạt thế, giọng Trung, có Vietsub”, mở lịch, chi tiết và thử hỏi tập 2 khi chưa xem. Chỉ có thông báo thiếu dữ kiện. Phát tập 1, dừng, tua đến 00:36 rồi tải lại, phim trở về 00:36 trên tổng thời lượng 02:06.
+
+| Nhóm | Kết quả kiểm tra trên máy |
+| --- | --- |
+| Lint, typecheck, build production, `git diff --check` | Đạt. Không đổi dependency hoặc migration |
+| Vitest và SQL | 125/125, gồm kiểm chính sách chủ sở hữu và quy trình duyệt trên PGlite |
+| Playwright khách | 23/23. Tám URL mở trực tiếp và refresh trả 200. Không có lỗi console hoặc mạng ngoài dự kiến ở 1280, 390 và 360 px. Đã kiểm 404, Tab, Shift+Tab, Enter, Esc, phím phát, dừng và tua hai chiều, hai cặp màu đạt 4,5 trên 1, chữ gốc 200% và giảm chuyển động |
+| Media | 5/5. Hai MP4 dài 126 và 117 giây, Range 206, tua và tải lại, nguồn lỗi và nguồn thay thế. Video mẫu vẫn dừng ở giây 2 sau khi tải lại track, chỉ một dòng WebVTT tiếng Việt hoạt động |
+| AI cục bộ | 10/10. Cùng câu hỏi không trả dữ kiện khi chưa xem hoặc ở tập 1, có dẫn nguồn tập 2 khi đủ mốc. Không bịa chi tiết chưa có bằng chứng |
+| Tài khoản | 3/3. Hai phiên, mất mạng, tua lùi, đổi tài khoản, đăng xuất liên tab và khôi phục |
+| Biên tập | 4/4. Kiểm preview, trả về, duyệt, sửa, ẩn, quay lui, lọc tìm kiếm và đề xuất, quyền hết hạn và mất DB |
+
+Các lượt đầu phát hiện lỗi kiểu trong bài kiểm tra, giả định sai về bước tua của trình duyệt, 404 khi Edge tải favicon và sự kiện lỗi WebVTT không đến được trình xử lý React. Đã sửa kiểu, đo chiều tua khi tạm dừng, dùng biểu tượng của dự án và lắng nghe trực tiếp sự kiện trên track. Video tổng hợp ban đầu trả 200 khiến Edge không tua được, đã bổ sung Range cho fixture và kiểm vị trí cả trước lẫn sau khi tải lại phụ đề. Mỗi trang xem có tiêu đề theo phim, mùa và tập để trình đọc màn hình nhận biết khi chuyển trang.
+
+Ảnh kiểm tra tại `test-results/{e2e,media,ai,editorial}/` chỉ giữ trên máy. [Ma trận, lệnh chạy, lỗi, cách tái kiểm, demo và quy trình phát hành](gd6-release.md). Các số trên là kết quả local. Xem [GitHub Actions](https://github.com/Phuoc1234565/Website-xem-phim/actions/workflows/ci.yml) theo đúng SHA để xác nhận kết quả từ xa.
+
+Giới hạn kiểm thử gồm màn hình điện thoại giả lập, Auth và PostgREST mô phỏng, PostgreSQL nhúng, liên kết thay thế giả và HLS ở mức adapter. Firefox/WebKit chưa được cài cho Playwright. Chưa kiểm thiết bị thật, HLS hoặc iframe có quyền phát trực tiếp, SMTP, Supabase thật, tải đồng thời nhiều kết nối hay URL công khai. Không thêm nhà cung cấp AI, thay DB live, đưa phim mới lên mạng hoặc triển khai hosting.

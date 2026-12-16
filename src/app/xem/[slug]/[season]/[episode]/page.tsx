@@ -6,12 +6,26 @@ import { progressKey } from "@/features/library/storage";
 import { Player } from "@/features/player/NativePlayer";
 import { Episodes } from "@/components/Episodes";
 
-export default async function Watch({ params }: { params: Promise<{ slug: string; season: string; episode: string }> }) {
+type WatchProps = { params: Promise<{ slug: string; season: string; episode: string }> };
+
+async function resolveEpisode({ params }: WatchProps) {
   const { slug, season, episode } = await params;
-  const n = Number(season);
-  const t=(await published()).find(row=>row.slug===slug);
-  const e=t && available(t).find(row=>String(row.season)===season && String(row.number)===episode);
-  if (!t || !e) notFound();
+  const film = (await published()).find(row => row.slug === slug);
+  const released = film && available(film).find(row =>
+    String(row.season) === season && String(row.number) === episode);
+  if (!film || !released) notFound();
+  return { film, released };
+}
+
+export async function generateMetadata(props: WatchProps) {
+  const { film, released } = await resolveEpisode(props);
+  return { title: film.name + " · Mùa " + released.season + " · Tập " + released.number };
+}
+
+export default async function Watch(props: WatchProps) {
+  const { film: t, released: e } = await resolveEpisode(props);
+  const { slug } = t;
+  const n = e.season;
   const key = progressKey(slug, n, e.number);
   const list = available(t);
   const i = list.findIndex(row => row.season === n && row.number === e.number);

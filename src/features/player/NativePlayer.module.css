@@ -1,0 +1,43 @@
+.screen video:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: -4px;
+}
+
+/* Let an enlarged error message grow beyond the usual 16:9 frame. */
+.screen:has([role="alert"]) {
+  display: grid;
+  min-height: min-content;
+}
+
+.screen:has([role="alert"]) video {
+  display: none;
+}
+
+.screen [role="alert"] {
+  position: static;
+  padding: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.source,
+.captionError {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block: 0.75rem;
+}
+
+.source select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.captionError {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--gold);
+  justify-content: space-between;
+}

@@ -1,0 +1,55 @@
+name: Kiểm thử website
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      FILM_AI_MODE: local
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Vitest và migration trên PGlite
+        run: npm test
+      - name: Build production cho khách
+        run: npm run build
+
+      # Dùng trình duyệt có codec H.264 cho cả MP4 của dự án và mẫu FFmpeg.
+      - name: Chọn trình duyệt cho Playwright
+        run: |
+          if [[ -x /opt/microsoft/msedge/msedge ]]; then
+            /opt/microsoft/msedge/msedge --version
+            echo 'PW_CHANNEL=msedge' >> "$GITHUB_ENV"
+          else
+            if [[ ! -x /opt/google/chrome/chrome ]]; then
+              npx --no-install playwright install --with-deps chrome
+            fi
+            /opt/google/chrome/chrome --version
+            echo 'PW_CHANNEL=chrome' >> "$GITHUB_ENV"
+          fi
+      - run: npm run test:e2e
+      - run: npm run test:media
+      - run: npm run test:ai
+
+      # Hai bộ sau tự build lại .next và dùng chung cổng loopback 3257–3258.
+      # Chạy tuần tự để mỗi bộ có đúng NEXT_PUBLIC_* và dữ liệu thử riêng.
+      - run: npm run test:account
+      - run: npm run test:editorial

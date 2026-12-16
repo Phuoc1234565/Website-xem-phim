@@ -14,6 +14,7 @@ const storage = join(
 export default defineConfig({
   testDir: "./tests/editorial",
   outputDir: "./test-results/editorial",
+  forbidOnly: !!process.env.CI,
   workers: 1,
   timeout: 180000,
   expect: { timeout: 15000 },

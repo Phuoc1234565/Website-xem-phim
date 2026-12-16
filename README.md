@@ -2,6 +2,10 @@
 
 Website xem phim AI nguyên bản. Khách có thể phát, tua và xem tiếp mà không cần tài khoản. GĐ2 thêm đăng ký, đăng nhập, hồ sơ và đồng bộ tủ phim, tiến độ theo tài khoản.
 
+## GĐ6 · Kiểm thử và phát hành
+
+Xem [demo 4 phút, ma trận kiểm thử, CI và quy trình khôi phục](docs/gd6-release.md) cùng [biên bản nghiệm thu](docs/progress.md#gd6). Để chạy bản production cho khách sau khi cài phụ thuộc, dùng `npm.cmd run build` rồi `npm.cmd run start -- --hostname 127.0.0.1 --port 3106`. Mở [trang chủ trên máy](http://127.0.0.1:3106/).
+
 ## GĐ5 · Tìm phim và hỏi theo mốc đã xem
 
 Chạy local bằng `npm.cmd run dev -- --hostname 127.0.0.1 --port 3105` sau khi cài phụ thuộc. Mở [Khám phá](http://127.0.0.1:3105/kham-pha), tìm “mạt thế, giọng Trung, có Vietsub”, chọn After Zero rồi vào **Hỏi về phim**. Xác nhận tập đã xem hết và thử “Ren có dị năng gì?”. Đổi mốc sẽ xóa câu trả lời cũ.

@@ -7,13 +7,13 @@ export function Episodes({ title, season, active }: { title: Title; season: numb
   return (
     <section className="episode-panel" id="danh-sach-tap">
       <div className="section-head"><h2>Danh sách tập</h2></div>
-      <div className="season-links" aria-label="Chọn mùa">
+      <nav className="season-links" aria-label="Chọn mùa">
         {title.seasons.map(s => <Link key={s.number}
           aria-current={season === s.number ? "true" : undefined}
           href={"/anime/" + title.slug + "?mua=" + s.number + "#danh-sach-tap"}>
           Mùa {s.number}{s.name && " · " + s.name}
         </Link>)}
-      </div>
+      </nav>
       <div className="episode-list">
         {current.episodes.map(e => {
           const enabled = playable(e);

@@ -1,4 +1,6 @@
 import Link from "next/link";
+export const metadata = { title: "Không tìm thấy phim hoặc tập" };
+
 export default function Missing() {
   return (
     <div className="wrap inner empty">

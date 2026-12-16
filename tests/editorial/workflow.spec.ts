@@ -273,6 +273,18 @@ test("biên tập, trả về, duyệt, sửa, quay lui và ẩn", async ({
   await button(admin, "Ẩn tập").click();
   await expect(admin.getByText("Đã ẩn tập.")).toBeVisible();
   await absent(page);
+  await page.goto("/kham-pha");
+  const query = page.getByRole("textbox", { name: "Tên phim hoặc mô tả" });
+  await query.fill(title);
+  await query.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("0 kết quả");
+  await expect(page.locator(".cover")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByText(title)).toHaveCount(0);
+  await expect(page.locator('a[href*="' + slug + '"]')).toHaveCount(0);
+  expect((await page.goto(watch))?.status()).toBe(404);
+  await page.getByRole("link", { name: /Khám phá phim AI/ }).click();
+  await expect(page).toHaveURL(/\/kham-pha$/);
   expect((await page.request.get(src!)).status()).toBe(404);
   await page.goto("/tu-phim");
   await expect(page.getByText("Tủ phim còn trống")).toBeVisible();
@@ -372,7 +384,7 @@ test("GĐ5 · bản nháp không ảnh hưởng ghi chú, bản mới không k�
 test("GĐ5 · hết quyền hoặc mất DB ở lần đọc đầu và khi kiểm lại đều loại câu trả lời", async ({
   page,
 }) => {
-  const arm = async (mode: "reset" | "expired" | "unavailable", read?: number) => {
+  const arm = async (mode: "reset" | "expired" | "unavailable" | "visibility-offline", read?: number) => {
     const res = await page.request.post(
       "http://127.0.0.1:3258/rest/v1/rpc/editorial_action",
       { data: { cmd: { action: "fixture", key: process.env.EDITORIAL_TEST_PASSWORD, mode, read } } },
@@ -381,6 +393,24 @@ test("GĐ5 · hết quyền hoặc mất DB ở lần đọc đầu và khi ki�
   };
   const original = await askSummary(page);
   expect(original.kind).toBe("answer");
+  await arm("visibility-offline", 1);
+  const response = await page.goto(original.citation.href);
+  expect(response?.status()).toBe(503);
+  expect(response?.headers()["cache-control"]).toContain("no-store");
+  await expect(page.getByRole("heading", { name: /chưa tải được danh mục/ })).toBeVisible();
+  await expect(page.locator("video")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Thử lại" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("video")).toBeVisible();
+  await page.goto("about:blank");
+  await arm("unavailable", 1);
+  await page.goto("/kham-pha");
+  const fallback = page.getByRole("alert").filter({ hasText: "Tạm thời chưa tải được nội dung" });
+  await expect(fallback.getByRole("link", { name: "Trở về trang chủ" })).toHaveAttribute("href", "/");
+  await fallback.getByRole("button", { name: "Thử lại" }).click();
+  await expect(page.locator(".cover").filter({ hasText: "After Zero" })).toBeVisible();
+  await page.goto("about:blank");
   for (const read of [1, 2]) {
     try {
       await arm("expired", read);

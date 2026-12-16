@@ -76,7 +76,7 @@ export function Header() {
             </Link>
           ))}
         </nav>
-        <form className="nav-search" action="/kham-pha">
+        <form className="nav-search" action="/kham-pha" role="search" aria-label="Tìm nhanh">
           <button aria-label="Tìm kiếm">
             <Search size={18} />
           </button>

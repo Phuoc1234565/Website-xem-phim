@@ -1,3 +1,7 @@
 import { defineConfig } from "@playwright/test";
 import config from "./playwright.config";
-export default defineConfig({ ...config, testDir: "./tests/media" });
+export default defineConfig({
+  ...config,
+  testDir: "./tests/media",
+  outputDir: "./test-results/media",
+});

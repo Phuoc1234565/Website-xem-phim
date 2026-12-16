@@ -90,6 +90,36 @@ for (const width of [1280, 390, 360]) {
   });
 }
 
+test("Esc hủy mốc chưa xác nhận, chỉ tập đủ bằng chứng mới có câu trả lời", async ({ page }) => {
+  await page.goto(detail + "#hoi-phim");
+  const change = panel(page).getByRole("button", { name: "Đổi mốc" });
+  const question = "Ren đưa Hina đến đâu?";
+  const blocked = async (text: string) => {
+    const reply = await lookup(page, text);
+    expect(await reply.json()).toEqual({ kind: "unknown", text: neutral });
+    await expect(result(page)).toHaveText(neutral);
+    await expect(cite(page)).toHaveCount(0);
+  };
+  await blocked(question);
+  await scope(page, 1);
+  await expect(change).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(panel(page).getByRole("combobox")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(panel(page).getByRole("combobox")).toHaveValue("1/2");
+  await page.keyboard.press("Escape");
+  await expect(change).toBeFocused();
+  await expect(change).toHaveAttribute("aria-expanded", "false");
+  await expect(panel(page)).toContainText("Chỉ dùng thông tin đến Mùa 1, Tập 1");
+  await blocked(question);
+  await scope(page, 2);
+  await blocked("Hina sinh vào ngày nào?");
+  await lookup(page, question);
+  await expect(result(page)).toContainText("phòng điều khiển cũ");
+  await expect(cite(page)).toHaveAttribute("href", "/xem/after-zero/1/2");
+});
+
 test("không bỏ tiêu chí khi tìm không dấu, bỏ riêng giọng Nhật để thấy kết quả", async ({ page }) => {
   await page.goto("/kham-pha");
   const search = page.getByRole("textbox", { name: "Tên phim hoặc mô tả" });

@@ -38,6 +38,7 @@ export function Catalog({
       <div className="section-head">
         {home && <h2>Tuyển tập phim AI</h2>}
         <form
+          aria-label={home ? "Lọc tuyển tập" : "Tìm và lọc phim"}
           action={home ? "/#danh-muc" : "/kham-pha"}
           className={home ? "filters" : "filters " + styles.filters}
           key={JSON.stringify(filters)}

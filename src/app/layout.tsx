@@ -25,7 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Đến nội dung
         </a>
         <Header />
-        <main id="main">
+        <main id="main" tabIndex={-1}>
           <SessionGate>{children}</SessionGate>
         </main>
         <footer className="wrap">

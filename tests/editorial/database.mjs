@@ -107,14 +107,18 @@ export async function editorialFixture(users) {
           fault = null;
           await setExpiry(false);
         } else if (
-          ["expired", "unavailable"].includes(cmd.mode) &&
+          ["expired", "unavailable", "visibility-offline"].includes(cmd.mode) &&
           [1, 2].includes(cmd.read)
         ) {
           fault = { mode: cmd.mode, remaining: cmd.read };
         } else return send({ message: "Bad fixture mode" }, 400);
         return send({ ok: true });
       }
-      if (cmd?.action === "catalog" && fault && --fault.remaining === 0) {
+      if (cmd?.action === "visible" && fault?.mode === "visibility-offline") {
+        fault = null;
+        return send({ message: "Fixture visibility offline", code: "08006" }, 503);
+      }
+      if (cmd?.action === "catalog" && fault && fault.mode !== "visibility-offline" && --fault.remaining === 0) {
         const { mode } = fault;
         fault = null;
         if (mode === "unavailable")

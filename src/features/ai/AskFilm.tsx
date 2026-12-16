@@ -111,7 +111,13 @@ export function AskFilm({ slug, name, episodes }: Props) {
         <span className={styles.title}>{name}</span>
       </div>
       <div className={styles.panel}>
-        <div className={styles.scope}>
+        <div className={styles.scope} onKeyDown={event => {
+          if (editing && event.key === "Escape") {
+            event.preventDefault();
+            setEditing(false);
+            changeButton.current?.focus();
+          }
+        }}>
           <div className={styles.row}>
             <strong>{through ? <>Chỉ dùng thông tin đến <span className={styles.mark}>{label(through)}</span></> : "Chưa xem"}</strong>
             <button type="button" ref={changeButton} className={styles.change}
